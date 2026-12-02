@@ -1,3 +1,3 @@
 # ChippyHackcamp26
 
-This is Group 26's HackCamp Project.
+This is Group 26's HackCamp Project!
