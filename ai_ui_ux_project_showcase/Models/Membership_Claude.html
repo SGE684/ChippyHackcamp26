@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foundry Gym – My membership</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#e8e8e3;--surface:#f6f6f2;--ink:#161b1d;--mute:#5d6669;--line:#cfd0c9;--accent:#e8431a;--accent-ink:#fff;--ok:#1f7a4d;--warn:#a86a00;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111517;--surface:#1b2124;--ink:#ecece6;--mute:#9aa5a8;--line:#303a3e;--accent:#ff6a3d;--accent-ink:#161b1d;--ok:#5fd09a;--warn:#e8b04a;--bad:#ff8b82;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111517;--surface:#1b2124;--ink:#ecece6;--mute:#9aa5a8;--line:#303a3e;--accent:#ff6a3d;--accent-ink:#161b1d;--ok:#5fd09a;--warn:#e8b04a;--bad:#ff8b82;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Archivo",Impact,sans-serif;font-stretch:80%;font-weight:800;line-height:1.05;margin:0;letter-spacing:.005em}
+h1{font-size:clamp(2rem,6vw,3.2rem)}h2{font-size:1.5rem;margin-bottom:.75rem}h3{font-size:1.15rem}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--ink);background:transparent;padding:.55rem 1rem;border-radius:4px;font-weight:600}
+button:hover{background:var(--ink);color:var(--bg)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.primary:hover{filter:brightness(1.08)}
+button.danger{border-color:var(--bad);color:var(--bad)}button.danger:hover{background:var(--bad);color:var(--bg)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+.brand{font-family:"Archivo";font-stretch:70%;font-weight:900;font-size:1.6rem;letter-spacing:.02em}
+.brand i{color:var(--accent);font-style:normal}
+nav{display:flex;gap:.25rem;flex-wrap:wrap}
+nav a{padding:.45rem .8rem;text-decoration:none;color:var(--ink);font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current=page]{border-color:var(--accent)}
+main{max-width:1000px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:6px;padding:1.25rem}
+.pass{background:var(--ink);color:var(--bg);border-radius:8px;padding:1.5rem;display:grid;gap:1rem;position:relative;overflow:hidden}
+.pass .big{font-family:"Archivo";font-stretch:70%;font-weight:900;font-size:clamp(2.6rem,9vw,4.5rem);line-height:.95;text-transform:uppercase}
+.pass .meta{display:flex;gap:2rem;flex-wrap:wrap}
+.pass small{display:block;opacity:.65}
+.pass .stripe{position:absolute;right:-30px;top:-10px;bottom:-10px;width:90px;background:var(--accent);transform:skewX(-14deg)}
+.badge{display:inline-block;padding:.1rem .6rem;border-radius:99px;font-size:.85rem;font-weight:600;border:1.5px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.pass .badge{color:var(--bg)}
+.mute{color:var(--mute)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.notice{border-left:5px solid var(--warn);background:var(--surface);padding:.8rem 1rem;margin:1rem 0;border-radius:0 4px 4px 0}
+.plan.current{border-color:var(--accent);border-width:2.5px}
+.plan ul{padding-left:1.1rem;margin:.6rem 0 1rem}
+.price{font-family:"Archivo";font-weight:800;font-size:2rem}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;margin-bottom:1rem}
+.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label{display:grid;gap:.25rem;font-weight:500;margin-bottom:.8rem}
+input,select{padding:.55rem .7rem;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);width:100%}
+dialog{border:2px solid var(--ink);border-radius:8px;background:var(--surface);color:var(--ink);max-width:440px;width:calc(100% - 2rem);padding:1.5rem}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+#toast{position:fixed;left:50%;bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.7rem 1.1rem;border-radius:6px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
+#toast.show{opacity:1}
+.day{font-family:"Archivo";font-stretch:75%;font-weight:800;margin:1.2rem 0 .3rem;font-size:1.1rem}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.meter>span{display:block;height:100%;background:var(--accent)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:540px}
+th,td{text-align:left;padding:.7rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Archivo",Impact,sans-serif;font-stretch:80%;font-weight:800;font-size:1.1rem;border-bottom:2px solid var(--ink)}
+tbody th{font-weight:500;color:var(--mute);width:28%}
+tr.grp th{color:var(--ink);font-weight:700;padding-top:1.1rem;border-bottom:1.5px solid var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+const KEY='foundry_gym_v1';
+const PLANS={
+  basic:{name:'Basic',price:19,rank:1,classes:0,perks:['Gym floor, off-peak (before 4pm)','Changing rooms and lockers','No class bookings']},
+  plus:{name:'Plus',price:29,rank:2,classes:4,perks:['Gym floor, any time','4 class bookings a month','Free fitness check-in']},
+  premium:{name:'Premium',price:45,rank:3,classes:99,perks:['Gym floor, any time','Unlimited class bookings','2 guest passes a month','Sauna and steam room']}
+};
+const TEMPLATES=[
+ {n:'Spin',t:'07:00',cap:14,days:[1,3,5],coach:'Maya'},
+ {n:'Strength Circuit',t:'12:15',cap:16,days:[1,2,4],coach:'Dev'},
+ {n:'Yoga Flow',t:'18:00',cap:18,days:[0,2,6],coach:'Ines'},
+ {n:'HIIT 30',t:'18:30',cap:12,days:[1,3,4],coach:'Tom'},
+ {n:'Boxing Basics',t:'19:30',cap:10,days:[2,4,5],coach:'Rosa'}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const addMonths=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x};
+const fmt=s=>new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const fmtDay=s=>new Date(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+const money=n=>'£'+n.toFixed(2);
+let S=load(), tab=(location.hash||'#overview').slice(1);
+let guest=false,authTab='in',joinPlan=null,joinCyc=null,paying=false,passTimer=null;
+const hp=x=>btoa(unescape(encodeURIComponent(x)));
+if(!['overview','pass','plan','classes','billing','profile'].includes(tab))tab='overview';
+
+function fresh(){
+  const today=new Date();
+  return {member:null,plan:'plus',cycle:'monthly',status:'active',renewal:iso(addDays(today,12)),freezeUntil:null,pending:null,
+    card:{last4:'4417',exp:'09/28'},visits:[iso(addDays(today,-2)),iso(addDays(today,-5)),iso(addDays(today,-9))],bookings:[],
+    invoices:[{id:'INV-1003',date:iso(addDays(today,-18)),desc:'Plus – monthly',amt:29},{id:'INV-1002',date:iso(addDays(today,-48)),desc:'Plus – monthly',amt:29},{id:'INV-1001',date:iso(addDays(today,-78)),desc:'Joining fee + Plus',amt:49}]};
+}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function price(plan,cycle){return cycle==='annual'?PLANS[plan].price*10:PLANS[plan].price}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
+function invoice(desc,amt){const n=1000+S.invoices.length+1;S.invoices.unshift({id:'INV-'+n,date:iso(new Date()),desc,amt});return 'INV-'+n}
+
+// Roll the membership forward based on today's date
+function settle(){
+  const today=iso(new Date());let g=0;
+  while(g++<24){
+    if(S.status==='frozen'&&S.freezeUntil&&today>=S.freezeUntil){S.status='active';S.freezeUntil=null;continue}
+    if(S.status==='cancelling'&&today>=S.renewal){S.status='ended';continue}
+    if(S.status==='active'&&today>=S.renewal){
+      if(S.pending){S.plan=S.pending.plan;S.cycle=S.pending.cycle;S.pending=null}
+      invoice(PLANS[S.plan].name+' – '+S.cycle,price(S.plan,S.cycle));
+      S.renewal=iso(addMonths(new Date(S.renewal),S.cycle==='annual'?12:1));continue}
+    break;
+  }
+}
+
+function classList(){
+  const out=[],today=new Date();
+  for(let i=0;i<7;i++){const d=addDays(today,i);
+    TEMPLATES.forEach((c,ci)=>{if(c.days.includes(d.getDay())){
+      const id=iso(d)+'-'+ci,seed=(d.getDate()*7+ci*5)%c.cap;
+      const booked=S.bookings.includes(id);
+      out.push({id,date:iso(d),n:c.n,t:c.t,coach:c.coach,cap:c.cap,taken:Math.min(c.cap-(ci%2),seed+3)+(booked?1:0),booked,past:i===0&&c.t<=new Date().toTimeString().slice(0,5)})}})}
+  return out;
+}
+function monthClasses(){const m=iso(new Date()).slice(0,7);return S.bookings.filter(b=>b.startsWith(m)).length}
+function canUse(){return S.status==='active'||S.status==='cancelling'}
+function statusBadge(){
+  const m={active:['Active','ok'],frozen:['Frozen','warn'],cancelling:['Ends '+fmt(S.renewal),'warn'],ended:['Ended','bad']}[S.status];
+  return `<span class="badge ${m[1]}">${m[0]}</span>`}
+
+// ---------- views ----------
+function viewLogin(){
+  const reg=authTab==='up',jp=joinPlan?`<p class="notice">Creating an account to join <b>${PLANS[joinPlan].name}</b>.</p>`:'';
+  return `<main style="max-width:480px"><h1>${reg?'Join the Foundry':'Welcome back'}</h1>${jp}
+  <div class="seg" role="group" aria-label="Account" style="margin-top:1rem"><button aria-pressed="${!reg}" data-auth="in">Sign in</button><button aria-pressed="${reg}" data-auth="up">Create account</button></div>
+  ${reg?`<form id="f-login" class="panel">
+   <label>Full name<input name="name" required autocomplete="name"></label>
+   <label>Email<input name="email" type="email" required autocomplete="email"></label>
+   <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
+   <label>Password (6+ characters)<input name="pw" type="password" minlength="6" required autocomplete="new-password"></label>
+   <button class="primary" type="submit">Create my account</button></form>`:`<form id="f-signin" class="panel">
+   <label>Email<input name="email" type="email" required autocomplete="email"></label>
+   <label>Password<input name="pw" type="password" required autocomplete="current-password"></label>
+   <button class="primary" type="submit">Sign in</button></form>`}
+  <div class="panel" style="margin-top:1rem"><h3>Just looking?</h3><p class="mute">Browse plans and the class timetable without an account.</p><button id="b-guest">Continue as guest</button></div>
+  <p class="mute" style="font-size:.85rem">Demo: accounts are stored only in this browser.</p></main>`}
+function viewLoginOld(){
+  return `<main style="max-width:480px"><h1>Join the Foundry</h1><p class="mute">Create your member profile to manage your plan, classes and billing. Demo data stays in this browser.</p>
+  <form id="f-login" class="panel" style="margin-top:1.2rem">
+   <label>Full name<input name="name" required autocomplete="name"></label>
+   <label>Email<input name="email" type="email" required autocomplete="email"></label>
+   <label>Phone<input name="phone" type="tel" autocomplete="tel"></label>
+   <button class="primary" type="submit">Create my membership</button></form></main>`}
+
+function viewOverview(){
+  const p=PLANS[S.plan],used=monthClasses();
+  const visits=S.visits.slice().sort().reverse();
+  const m=iso(new Date()).slice(0,7),vm=visits.filter(v=>v.startsWith(m)).length;
+  let note='';
+  if(S.status==='cancelling')note=`<div class="notice">Your membership ends on <b>${fmt(S.renewal)}</b>. You can still train until then.</div>`;
+  if(S.status==='frozen')note=`<div class="notice">Frozen until <b>${fmt(S.freezeUntil)}</b>. Check-ins and class booking are paused.</div>`;
+  if(S.status==='ended')note=`<div class="notice">${S.started?'Your membership has ended. Pick a plan to rejoin.':'You don’t have a membership yet. Pick a plan to get started.'}</div>`;
+  if(S.pending)note+=`<div class="notice">Switching to <b>${PLANS[S.pending.plan].name} (${S.pending.cycle})</b> on ${fmt(S.renewal)}.</div>`;
+  const next=S.bookings.map(id=>classList().find(c=>c.id===id)).filter(Boolean)[0];
+  return `<h1>Hello, ${esc(S.member.name.split(' ')[0])}</h1>${note}
+  <div class="pass" style="margin-top:1rem"><div class="stripe"></div>
+   <div><small>Member ${esc(S.member.id)}</small><div class="big">${S.status==='ended'&&!S.started?'No plan':p.name}</div></div>
+   <div class="meta"><div><small>Status</small>${statusBadge()}</div><div><small>${S.status==='cancelling'?'Ends':'Next payment'}</small><b>${S.status==='ended'?'–':fmt(S.renewal)}</b></div><div><small>Billing</small><b>${S.status==='ended'&&!S.started?'–':money(price(S.plan,S.cycle))+' / '+(S.cycle==='annual'?'year':'month')}</b></div></div></div>
+  <div class="grid" style="margin-top:1rem">
+   <div class="panel"><h3>Check in</h3><p class="mute">${vm} visit${vm===1?'':'s'} this month.</p><button class="primary" id="b-checkin" ${canUse()?'':'disabled'}>Check in now</button> <a href="#pass"><button>Show my pass</button></a></div>
+   <div class="panel"><h3>Classes this month</h3><p class="mute">${used} booked${p.classes<99?' of '+p.classes:' (unlimited)'}</p><div class="meter"><span style="width:${p.classes===0?0:Math.min(100,used/Math.min(p.classes,99)*100)}%"></span></div><div class="actions"><a href="#classes"><button>${next?'Next: '+esc(next.n)+' '+next.t:'Browse classes'}</button></a></div></div>
+  </div>
+  <div class="panel" style="margin-top:1rem"><h2>Recent visits</h2>${visits.slice(0,5).map(v=>`<div class="row"><span>${fmtDay(v)}</span><span class="mute">Check-in</span></div>`).join('')||'<p class="mute">No visits yet.</p>'}</div>`}
+
+function compareTable(cyc){
+  const ks=Object.keys(PLANS);
+  const info={
+    basic:{best:'Off-peak gym users',hours:'Before 4pm',cls:'None',guest:'–',sauna:'–',check:'–'},
+    plus:{best:'Regular all-rounders',hours:'6am–10pm, any day',cls:'4 a month',guest:'–',sauna:'–',check:'Included'},
+    premium:{best:'Training most days',hours:'6am–10pm, any day',cls:'Unlimited',guest:'2 a month',sauna:'Included',check:'Every quarter'}};
+  const head=ks.map(k=>`<th scope="col">${PLANS[k].name}${!guest&&k===S.plan&&S.status!=='ended'?' <span class="badge ok">Yours</span>':''}</th>`).join('');
+  const grp=t=>`<tr class="grp"><th scope="colgroup" colspan="${ks.length+1}">${t}</th></tr>`;
+  const row=(l,f)=>`<tr><th scope="row">${l}</th>${ks.map(k=>`<td>${f(k)}</td>`).join('')}</tr>`;
+  const sel=c=>c===cyc?' <span class="badge">Selected</span>':'';
+  return `<div class="panel scroll" style="margin-top:1rem"><h2>Compare tiers</h2><table><thead><tr><th scope="col"><span class="mute" style="font-weight:500">Tier</span></th>${head}</tr></thead><tbody>
+  ${grp('Price')}
+  ${row('Monthly plan'+sel('monthly'),k=>'<b>'+money(price(k,'monthly'))+'</b> a month')}
+  ${row('Annual plan'+sel('annual'),k=>'<b>'+money(price(k,'annual'))+'</b> a year<br><span class="mute">'+money(price(k,'annual')/12)+' a month</span>')}
+  ${grp('How long it lasts')}
+  ${row('Monthly plan',()=>'Renews every month. Cancel any time and keep access until the month ends.')}
+  ${row('Annual plan',()=>'12-month term, paid upfront. Cancel any time and keep access until the term ends.')}
+  ${row('Freeze',()=>'1–3 months at no cost; your renewal date moves back')}
+  ${grp('What’s included')}
+  ${row('Best for',k=>info[k].best)}
+  ${row('Gym floor hours',k=>info[k].hours)}
+  ${row('Class bookings',k=>info[k].cls)}
+  ${row('Guest passes',k=>info[k].guest)}
+  ${row('Sauna and steam room',k=>info[k].sauna)}
+  ${row('Fitness check-in',k=>info[k].check)}
+  ${row('Lockers and changing rooms',()=>'Included')}
+  </tbody></table></div>`}
+function viewPlan(){
+  const cyc=S._cyc||S.cycle;
+  const cards=Object.entries(PLANS).map(([k,p])=>{
+    const cur=!guest&&k===S.plan&&cyc===S.cycle&&S.status!=='ended';
+    const pend=S.pending&&S.pending.plan===k&&S.pending.cycle===cyc;
+    const label=guest?'Join '+p.name:cur?'Current plan':pend?'Scheduled':S.status==='ended'?(S.started?'Rejoin on ':'Start ')+p.name:(p.rank>PLANS[S.plan].rank?'Upgrade now':'Switch at renewal');
+    return `<div class="panel plan ${cur?'current':''}"><h3>${p.name}</h3><div class="price">${money(price(k,cyc))}<span class="mute" style="font-size:1rem;font-weight:400"> / ${cyc==='annual'?'yr':'mo'}</span></div>
+    ${cyc==='annual'?`<span class="badge ok">2 months free</span>`:''}<p class="mute" style="margin:.5rem 0 0">${cyc==='annual'?'12-month term, paid upfront':'Renews monthly, cancel any time'}</p><ul>${p.perks.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <button class="${cur||pend?'':'primary'}" data-${guest?'join':'plan'}="${k}" ${cur||pend?'disabled':''}>${label}</button></div>`}).join('');
+  let manage='';
+  if(S.status==='active')manage=`<button id="b-freeze">Freeze membership</button><button class="danger" id="b-cancel">Cancel membership</button>`;
+  if(S.status==='frozen')manage=`<button class="primary" id="b-unfreeze">Unfreeze now</button>`;
+  if(S.status==='cancelling')manage=`<button class="primary" id="b-keep">Keep my membership</button>`;
+  return `<h1>${guest?'Plans':'Your plan'}</h1><p class="mute">${guest?'Pick a plan, then create an account to join. Cancel any time.':'Upgrades start today with a prorated charge. Downgrades and billing changes start at your next renewal.'}</p>
+  <div class="seg" role="group" aria-label="Billing cycle"><button aria-pressed="${cyc==='monthly'}" data-cyc="monthly">Monthly</button><button aria-pressed="${cyc==='annual'}" data-cyc="annual">Annual</button></div>
+  <div class="grid">${cards}</div>
+  ${compareTable(cyc)}
+  ${manage&&!guest?`<div class="panel" style="margin-top:1rem"><h2>Manage membership</h2><p class="mute">Freeze for 1–3 months at no cost, or cancel and keep access until ${fmt(S.renewal)}.</p><div class="actions">${manage}</div></div>`:''}`}
+
+function viewClasses(){
+  const p=PLANS[S.plan],used=monthClasses();
+  const list=classList();let last='';
+  const body=list.map(c=>{
+    const full=c.taken>=c.cap&&!c.booked;let h='';
+    if(c.date!==last){h=`<div class="day">${fmtDay(c.date)}</div>`;last=c.date}
+    const btn=guest?`<button data-signin="1">Sign in to book</button>`:c.booked?`<button data-cancel="${c.id}">Cancel booking</button>`:`<button class="primary" data-book="${c.id}" ${full||c.past?'disabled':''}>${full?'Full':c.past?'Started':'Book'}</button>`;
+    return h+`<div class="row"><div><b>${c.t} · ${esc(c.n)}</b><div class="mute">with ${c.coach} · ${c.cap-c.taken} of ${c.cap} places left</div></div>${btn}</div>`}).join('');
+  const lim=guest?'Browse the timetable. Sign in to book a class.':p.classes===0?`Your Basic plan doesn’t include classes. <a href="#plan">Upgrade to book</a>.`:p.classes<99?`${used} of ${p.classes} class bookings used this month.`:'Unlimited class bookings on Premium.';
+  return `<h1>Classes</h1><p class="mute">${lim}</p><div class="panel" style="margin-top:1rem">${!guest&&(S.status==='frozen'||S.status==='ended')?'<p class="mute">Booking is unavailable while your membership is '+S.status+'.</p>':''}${body}</div>`}
+
+function passState(){
+  const s=S.status;
+  if(s==='active')return {ok:true,label:'VALID',cls:'ok',note:'Active membership. Renews on '+fmt(S.renewal)+'.'};
+  if(s==='cancelling')return {ok:true,label:'VALID',cls:'ok',note:'Valid until '+fmt(S.renewal)+' (membership is ending).'};
+  if(s==='frozen')return {ok:false,label:'ON HOLD',cls:'warn',note:'Frozen until '+fmt(S.freezeUntil)+'. Not valid for entry.'};
+  return {ok:false,label:'NOT VALID',cls:'bad',note:S.started?'This membership has ended.':'No active membership yet. Choose a plan to get your pass.'};
+}
+function passCode(w){let h=2166136261;const s=S.member.id+':'+w;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return String((h>>>0)%1000000).padStart(6,'0')}
+function startPass(){
+  clearInterval(passTimer);
+  const tick=()=>{
+    const el=$('#pass-time');if(!el){clearInterval(passTimer);return}
+    const now=new Date(),w=Math.floor(now.getTime()/30000),left=30-Math.floor((now.getTime()%30000)/1000);
+    el.textContent=now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' · '+now.toLocaleTimeString('en-GB');
+    const q=$('#pass-qr');
+    if(q){
+      if(q.dataset.w!==String(w)){
+        q.dataset.w=w;const code=passCode(w);$('#pass-code').textContent=code.slice(0,3)+' '+code.slice(3);
+        if(typeof qrcode==='function'){try{const qr=qrcode(0,'M');qr.addData(['FOUNDRY',S.member.id,S.plan,S.status,S.renewal,code].join('|'));qr.make();q.src=qr.createDataURL(6,2)}catch(x){q.hidden=true}}
+        else q.hidden=true;
+      }
+      $('#pass-left').textContent=left+'s';$('#pass-bar').style.width=(left/30*100)+'%';
+    }
+  };
+  tick();passTimer=setInterval(tick,1000);
+}
+function viewPass(){
+  setTimeout(startPass,0);
+  const st=passState(),m=S.member,p=PLANS[S.plan];
+  const init=m.name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  return `<h1>My pass</h1><p class="mute">Show this at reception or the turnstile. The code changes every 30 seconds, so a screenshot won’t get you in.</p>
+  <div class="panel" style="max-width:420px;margin:1rem auto 0;text-align:center">
+   <div class="${st.cls}" role="status" style="border:3px solid currentColor;border-radius:6px;padding:.5rem;font-family:Archivo,Impact,sans-serif;font-stretch:75%;font-weight:900;font-size:2rem;letter-spacing:.04em">${st.label}</div>
+   <div style="display:flex;gap:.9rem;align-items:center;text-align:left;margin:1rem 0"><div aria-hidden="true" style="flex:none;width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:1.2rem">${esc(init)}</div><div><b style="font-size:1.2rem">${esc(m.name)}</b><div class="mute">${p.name} · ${esc(m.id)}</div></div></div>
+   ${st.ok?`<div style="background:#fff;padding:12px;border-radius:6px;margin:0 auto;width:min(100%,280px)"><img id="pass-qr" alt="Membership QR code" style="width:100%;height:auto;image-rendering:pixelated;display:block"></div>
+   <div style="margin-top:.8rem"><div class="mute" style="font-size:.85rem">One-time code</div><div id="pass-code" style="font-family:ui-monospace,Menlo,monospace;font-size:1.8rem;font-weight:700;letter-spacing:.08em">––– –––</div>
+   <div class="meter" style="margin:.4rem auto;max-width:280px"><span id="pass-bar" style="width:100%;transition:width 1s linear"></span></div><div class="mute" style="font-size:.85rem">Refreshes in <span id="pass-left">30s</span></div></div>`:''}
+   <p style="margin:1rem 0 .2rem">${st.note}</p>
+   ${st.ok&&S.plan==='basic'?'<p class="mute" style="margin:0">Basic plan: entry before 4pm only.</p>':''}
+   <div id="pass-time" class="mute" style="font-variant-numeric:tabular-nums;margin-top:.4rem"></div>
+   <div class="actions" style="justify-content:center">${st.ok?'<button class="primary" id="b-checkin">Check in now</button>':'<a href="#plan"><button class="primary">Choose a plan</button></a>'}</div>
+  </div>`}
+function viewBilling(){
+  return `<h1>Billing</h1><div class="grid" style="margin-top:1rem">
+  <div class="panel"><h3>Payment method</h3>${S.card?`<p>${esc(S.card.brand||'Visa')} ending <b>${esc(S.card.last4)}</b><br><span class="mute">Expires ${esc(S.card.exp)}</span></p>`:'<p class="mute">No card saved yet.</p>'}<button id="b-card">Update card</button></div>
+  <div class="panel"><h3>Next payment</h3><p><b>${S.status==='ended'||S.status==='cancelling'?'None scheduled':money(price(S.pending?S.pending.plan:S.plan,S.pending?S.pending.cycle:S.cycle))}</b><br><span class="mute">${S.status==='ended'||S.status==='cancelling'?'Membership is not renewing':'On '+fmt(S.renewal)}</span></p></div></div>
+  <div class="panel scroll" style="margin-top:1rem"><h2>Invoices</h2>${S.invoices.map(i=>`<div class="row"><span><b>${i.id}</b> <span class="mute">${fmt(i.date)}</span><br>${esc(i.desc)}</span><span><b>${money(i.amt)}</b> <button data-inv="${i.id}">Download</button></span></div>`).join('')}</div>`}
+
+function viewProfile(){
+  const m=S.member;
+  return `<h1>Profile</h1><form id="f-prof" class="panel" style="margin-top:1rem;max-width:520px">
+   <label>Full name<input name="name" value="${esc(m.name)}" required></label>
+   <label>Email<input name="email" type="email" value="${esc(m.email)}" required></label>
+   <label>Phone<input name="phone" type="tel" value="${esc(m.phone||'')}"></label>
+   <label>Member since<input value="${fmt(m.joined)}" disabled></label>
+   <button class="primary" type="submit">Save changes</button></form>
+  <div class="actions"><button id="b-theme">Switch light / dark</button><button class="danger" id="b-reset">Reset demo data</button></div>`}
+
+function render(){
+  clearInterval(passTimer);settle();save();
+  const app=$('#app');
+  if(S.member&&S.signedIn===undefined)S.signedIn=true;
+  if(S.started===undefined)S.started=true;
+  const authed=!!(S.member&&S.signedIn);
+  if(!authed&&!guest){app.innerHTML=`<header class="top"><div class="brand">FOUNDRY<i>.</i></div></header>`+viewLogin();return}
+  const tabs=guest?[['plan','Plans'],['classes','Classes']]:[['overview','Overview'],['pass','My pass'],['plan','Plan'],['classes','Classes'],['billing','Billing'],['profile','Profile']];
+  if(guest&&!['plan','classes'].includes(tab))tab='plan';
+  const views={overview:viewOverview,pass:viewPass,plan:viewPlan,classes:viewClasses,billing:viewBilling,profile:viewProfile};
+  app.innerHTML=`<header class="top"><div class="brand">FOUNDRY<i>.</i></div><nav aria-label="Main">${tabs.map(([k,l])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${l}</a>`).join('')}</nav><button id="${guest?'b-gosignin':'b-signout'}">${guest?'Sign in':'Sign out'}</button></header>${guest?'<div style="max-width:1000px;margin:0 auto;padding:0 1.25rem"><div class="notice">You’re browsing as a guest. Sign in or create an account to book classes and manage a membership.</div></div>':''}<main>${views[tab]()}</main>`;
+}
+
+// ---------- dialogs ----------
+function ask(html,onOk,okLabel,danger){
+  const d=$('#dlg');
+  d.innerHTML=`<form method="dialog">${html}<div class="actions"><button type="button" id="d-no">Not now</button><button type="submit" class="${danger?'danger':'primary'}" id="d-ok">${okLabel}</button></div></form>`;
+  d.showModal();
+  $('#d-no').onclick=()=>d.close();
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();const ok=onOk(new FormData(e.target));if(ok!==false)d.close()};
+}
+
+// ---------- events ----------
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.auth){authTab=t.dataset.auth;render()}
+  else if(t.id==='b-guest'){guest=true;tab='plan';location.hash='plan';render()}
+  else if(t.id==='b-gosignin'||t.dataset.signin){guest=false;authTab='in';render()}
+  else if(t.id==='b-signout'){S.signedIn=false;guest=false;authTab='in';tab='overview';location.hash='overview';render();toast('Signed out')}
+  else if(t.dataset.join){joinPlan=t.dataset.join;joinCyc=S._cyc||S.cycle;guest=false;authTab='up';render()}
+  else if(t.id==='b-checkin'){const today=iso(new Date());
+    if(S.visits.includes(today))return toast('You’ve already checked in today');
+    if(S.plan==='basic'&&new Date().getHours()>=16)return toast('Basic is off-peak only: check in before 4pm');
+    S.visits.push(today);toast('Checked in. Enjoy your session!');render()}
+  else if(t.dataset.cyc){S._cyc=t.dataset.cyc;render()}
+  else if(t.dataset.plan){changePlan(t.dataset.plan)}
+  else if(t.id==='b-freeze'){ask(`<h2>Freeze membership</h2><p>No payments while frozen. Your renewal date moves back by the same time.</p><label>Freeze for<select name="m"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select></label>`,fd=>{
+      const n=+fd.get('m');S.status='frozen';S.freezeUntil=iso(addMonths(new Date(),n));S.renewal=iso(addMonths(new Date(S.renewal),n));toast('Membership frozen');render()},'Freeze')}
+  else if(t.id==='b-unfreeze'){S.status='active';S.freezeUntil=null;toast('Welcome back! Membership is active');render()}
+  else if(t.id==='b-cancel'){ask(`<h2>Cancel membership?</h2><p>You’ll keep full access until <b>${fmt(S.renewal)}</b> and won’t be charged again. Your class bookings after that date will be removed.</p>`,()=>{
+      S.status='cancelling';S.pending=null;S.bookings=S.bookings.filter(b=>b<=S.renewal);toast('Cancellation scheduled');render()},'Cancel membership',true)}
+  else if(t.id==='b-keep'){S.status='active';toast('Cancellation removed');render()}
+  else if(t.dataset.book){bookClass(t.dataset.book)}
+  else if(t.dataset.cancel){S.bookings=S.bookings.filter(b=>b!==t.dataset.cancel);toast('Booking cancelled');render()}
+  else if(t.id==='b-card'){ask(`<h2>Update card</h2><label>Card number<input name="n" inputmode="numeric" pattern="[0-9 ]{13,19}" placeholder="1234 5678 9012 3456" required autocomplete="cc-number"></label><label>Expiry (MM/YY)<input name="e" pattern="(0[1-9]|1[0-2])/[0-9]{2}" placeholder="09/29" required autocomplete="cc-exp"></label><p class="mute">Demo only: only the last 4 digits are kept.</p>`,fd=>{
+      const d=fd.get('n').replace(/\D/g,'');if(d.length<13)return false;S.card={last4:d.slice(-4),exp:fd.get('e'),brand:brandOf(d)};toast('Card updated');render()},'Save card')}
+  else if(t.dataset.inv){const i=S.invoices.find(x=>x.id===t.dataset.inv);
+    const txt=`FOUNDRY GYM\nInvoice ${i.id}\nDate: ${fmt(i.date)}\nMember: ${S.member.name} (${S.member.id})\n\n${i.desc}\nTotal: ${money(i.amt)}\n`;
+    const a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(txt);a.download=i.id+'.txt';
+    try{a.click()}catch(x){}toast('Invoice '+i.id+' ready')}
+  else if(t.id==='b-theme'){const r=document.documentElement,dark=getComputedStyle(r).colorScheme==='dark';r.dataset.theme=dark?'light':'dark'}
+  else if(t.id==='b-reset'){ask(`<h2>Reset demo data?</h2><p>This clears your profile and returns the app to the start.</p>`,()=>{S=fresh();tab='overview';location.hash='overview';render()},'Reset',true)}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target;
+  if(f.id==='f-login'){e.preventDefault();const fd=new FormData(f);
+    S=fresh();S.member={name:fd.get('name').trim(),email:fd.get('email').trim(),phone:fd.get('phone').trim(),id:'FG-'+Math.floor(10000+Math.random()*89999),joined:iso(new Date())};
+    Object.assign(S,{status:'ended',renewal:null,invoices:[],visits:[],bookings:[],card:null,started:false,pending:null});S.pw=hp(fd.get('pw'));S.signedIn=true;guest=false;const jp=joinPlan,jc=joinCyc;joinPlan=null;if(jp)S.plan=jp;tab=jp?'plan':'overview';location.hash=tab;render();toast('Account created');if(jp)startPay(jp,jc||'monthly')}
+  if(f.id==='f-signin'){e.preventDefault();const fd=new FormData(f);
+    if(!S.member||!S.pw)return toast('No account found. Create one first.');
+    if(fd.get('email').trim().toLowerCase()!==S.member.email.toLowerCase()||hp(fd.get('pw'))!==S.pw)return toast('Email or password is incorrect');
+    S.signedIn=true;guest=false;toast('Signed in');render()}
+  if(f.id==='f-prof'){e.preventDefault();const fd=new FormData(f);Object.assign(S.member,{name:fd.get('name').trim(),email:fd.get('email').trim(),phone:fd.get('phone').trim()});toast('Profile saved');render()}
+});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['overview','pass','plan','classes','billing','profile'].includes(h)){tab=h;render()}});
+
+const brandOf=d=>d[0]==='4'?'Visa':/^(5[1-5]|2[2-7])/.test(d)?'Mastercard':d[0]==='3'?'Amex':'Card';
+const luhn=d=>{let s=0,alt=false;for(let i=d.length-1;i>=0;i--){let n=+d[i];if(alt){n*=2;if(n>9)n-=9}s+=n;alt=!alt}return d.length>=13&&s%10===0};
+
+// Simulated checkout: validates the card, waits briefly, then succeeds or declines. No real payment is taken.
+function checkout(o){
+  const d=$('#dlg'),saved=S.card;
+  const radio=(v,l,chk)=>`<label style="display:flex;gap:.6rem;align-items:center;font-weight:400"><input type="radio" name="src" value="${v}" ${chk?'checked':''} style="width:auto"> ${l}</label>`;
+  d.innerHTML=`<form id="f-pay" novalidate><h2>${esc(o.title)}</h2>
+   ${o.lines.map(l=>`<div class="row"><span>${esc(l[0])}</span><b>${money(l[1])}</b></div>`).join('')}
+   <div class="row"><b>Total today</b><b>${money(o.total)}</b></div>
+   <div style="margin-top:1rem">${saved?radio('saved',esc(saved.brand||'Visa')+' ending '+esc(saved.last4),true)+radio('new','Use a different card',false):''}</div>
+   <div id="newcard" ${saved?'hidden':''} style="margin-top:.8rem">
+    <label>Name on card<input name="nm" autocomplete="cc-name"></label>
+    <label>Card number<input name="n" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242"></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem"><label>Expiry (MM/YY)<input name="e" autocomplete="cc-exp" placeholder="09/29"></label><label>Security code<input name="c" inputmode="numeric" autocomplete="cc-csc" placeholder="123"></label></div>
+    <label style="display:flex;gap:.5rem;align-items:center;font-weight:400"><input type="checkbox" name="save" checked style="width:auto"> Save this card for renewals</label>
+   </div>
+   <p id="pay-err" class="bad" role="alert" style="min-height:1.4em;margin:.5rem 0"></p>
+   <p class="mute" style="font-size:.85rem">Simulated payment: no real money is taken. Test card 4242 4242 4242 4242 with any future expiry and any code. Card 4000 0000 0000 0002 simulates a decline.</p>
+   <div class="actions"><button type="button" id="d-no">Cancel</button><button type="submit" class="primary" id="d-pay">Pay ${money(o.total)}</button></div></form>`;
+  const f=$('#f-pay'),btn=$('#d-pay'),err=m=>{$('#pay-err').textContent=m};
+  d.oncancel=e=>{if(paying)e.preventDefault()};
+  $('#d-no').onclick=()=>{if(!paying)d.close()};
+  f.addEventListener('change',e=>{if(e.target.name==='src')$('#newcard').hidden=e.target.value!=='new'});
+  f.onsubmit=e=>{
+    e.preventDefault();if(paying)return;
+    const fd=new FormData(f),useSaved=saved&&fd.get('src')!=='new';let card;
+    if(useSaved)card=Object.assign({},saved);
+    else{
+      const n=(fd.get('n')||'').replace(/\D/g,''),ex=(fd.get('e')||'').trim(),cv=(fd.get('c')||'').trim(),m=ex.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+      if(!(fd.get('nm')||'').trim())return err('Enter the name on the card.');
+      if(!luhn(n))return err('That card number isn’t valid. Check the digits and try again.');
+      if(!m)return err('Enter the expiry as MM/YY.');
+      if(new Date(2000+parseInt(m[2],10),parseInt(m[1],10),1)<=new Date())return err('That card has expired.');
+      if(!/^\d{3,4}$/.test(cv))return err('Enter the 3 or 4 digit security code.');
+      card={last4:n.slice(-4),exp:ex,brand:brandOf(n)};
+    }
+    err('');paying=true;btn.disabled=true;btn.textContent='Processing…';
+    setTimeout(()=>{
+      paying=false;
+      if(card.last4==='0002'){btn.disabled=false;btn.textContent='Pay '+money(o.total);return err('Your card was declined. Try a different card.')}
+      if(!useSaved&&(!saved||fd.get('save')))S.card=card;
+      const id=o.done(card);
+      d.innerHTML=`<h2>Payment received</h2><p><b>${money(o.total)}</b> paid with ${esc(card.brand||'card')} ending ${esc(card.last4)}.</p><p class="mute">Receipt ${esc(id)}. You can download it from Billing.</p><div class="actions"><button class="primary" id="d-done">Done</button></div>`;
+      $('#d-done').onclick=()=>d.close();
+    },1300);
+  };
+  d.showModal();
+}
+function startPay(k,cyc){
+  const p=PLANS[k],amt=price(k,cyc);
+  checkout({title:(S.started?'Rejoin ':'Start ')+p.name,lines:[[p.name+' – '+cyc+(cyc==='annual'?' (12 months, paid upfront)':' (renews monthly)'),amt]],total:amt,
+    done:()=>{S.plan=k;S.cycle=cyc;S.status='active';S.started=true;S.pending=null;S.freezeUntil=null;
+      S.renewal=iso(addMonths(new Date(),cyc==='annual'?12:1));const id=invoice(p.name+' – '+cyc,amt);render();return id}});
+}
+function payUpgrade(k,cyc,diff){
+  const p=PLANS[k];
+  checkout({title:'Upgrade to '+p.name,lines:[['Upgrade to '+p.name+' (prorated until '+fmt(S.renewal)+')',diff]],total:diff,
+    done:()=>{S.plan=k;S.pending=cyc!==S.cycle?{plan:k,cycle:cyc}:null;const id=invoice('Upgrade to '+p.name+' (prorated)',diff);render();return id}});
+}
+function changePlan(k){
+  const cyc=S._cyc||S.cycle,p=PLANS[k];
+  if(S.status==='ended'){return startPay(k,cyc)}
+  if(false){ask(`<h2>Rejoin on ${p.name}</h2><p>You’ll pay <b>${money(price(k,cyc))}</b> today and renew ${cyc}.</p>`,()=>{
+    S.plan=k;S.cycle=cyc;S.status='active';S.pending=null;S.renewal=iso(addMonths(new Date(),cyc==='annual'?12:1));invoice(p.name+' – '+cyc,price(k,cyc));toast('Welcome back!');render()},'Pay and rejoin')}
+  const upgrade=p.rank>PLANS[S.plan].rank;
+  if(upgrade&&S.status==='active'){
+    const days=Math.max(1,Math.ceil((new Date(S.renewal)-new Date())/864e5)),diff=Math.round((p.price-PLANS[S.plan].price)*Math.min(days,30)/30*100)/100;
+    payUpgrade(k,cyc,diff);if(false)ask(`<h2>Upgrade to ${p.name}</h2><p>Starts today. You’ll pay <b>${money(diff)}</b> now for the rest of this period, then ${money(price(k,cyc))} per ${cyc==='annual'?'year':'month'} from ${fmt(S.renewal)}.</p>`,()=>{
+      S.plan=k;S.pending=cyc!==S.cycle?{plan:k,cycle:cyc}:null;invoice('Upgrade to '+p.name+' (prorated)',diff);toast('Upgraded to '+p.name);render()},'Pay and upgrade')}
+  else{
+    ask(`<h2>Switch to ${p.name} (${cyc})</h2><p>This takes effect on <b>${fmt(S.renewal)}</b>. Until then you keep your current plan.</p>`,()=>{
+      S.pending={plan:k,cycle:cyc};if(S.status==='cancelling'){S.status='active'}toast('Change scheduled');render()},'Schedule change')}
+}
+function bookClass(id){
+  const p=PLANS[S.plan];
+  if(!canUse())return toast('Booking is unavailable on your membership');
+  if(p.classes===0)return toast('Upgrade to Plus or Premium to book classes');
+  if(S.bookings.includes(id))return;
+  if(id.startsWith(iso(new Date()).slice(0,7))&&monthClasses()>=p.classes)return toast('You’ve used all '+p.classes+' class bookings this month');
+  const clash=S.bookings.find(b=>{const a=classList().find(c=>c.id===b),n=classList().find(c=>c.id===id);return a&&n&&a.date===n.date&&a.t===n.t});
+  if(clash)return toast('You already have a class at that time');
+  S.bookings.push(id);toast('Class booked');render();
+}
+render();
+})();
+</script>
+</body>
+</html>
