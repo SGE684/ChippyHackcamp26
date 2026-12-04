@@ -1,19 +1,823 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Application 03 — Same Brief, Different Interfaces</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
-<body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">S/</span><span>Same Brief<span class="brand-muted">, Different Interfaces</span></span></a><button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="main-nav"><a href="index.html">Overview</a><a class="" href="application-1.html">Application 01</a><a class="" href="application-2.html">Application 02</a><a class="active" href="application-3.html">Application 03</a></nav></header>
-<main><section class="detail-hero"><div class="wrap"><p class="breadcrumb"><a href="index.html">OVERVIEW</a> / APPLICATION 03</p><p class="eyebrow">THE EXPERIMENT / APPLICATION 03</p><h1>Application <em>03.</em><br>Membership System</h1><p class="detail-lede">Replace this introduction with a short explanation of what the application does, who it is for and the task you asked each AI system to complete.</p><div class="detail-meta"><div><span>APPLICATION TYPE</span><span>[Add type]</span></div><div><span>AI SYSTEMS TESTED</span><span>[Add systems]</span></div><div><span>ITERATIONS</span><span>[Add number of prompts]</span></div></div></div></section>
-<section class="detail-content wrap"><div class="detail-layout"><aside class="detail-sidebar"><p>ON THIS PAGE</p><a href="#brief">The brief</a><a href="#prompts">Prompt sequence</a><a href="#outputs">AI outputs</a><a href="#evidence">Development evidence</a><a href="#evaluation">Evaluation</a><a href="#testing">User testing</a><a href="#findings">Key findings</a></aside>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Application 03 — Membership System</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles.css">
+
+<style>
+/* RESULTS SECTION */
+
+.ai-results {
+  display: grid;
+  gap: 35px;
+  margin-top: 35px;
+}
+
+.ai-result-card {
+  background: #f0f0e9;
+  padding: 28px;
+  border: 1px solid #dedfd7;
+}
+
+.ai-result-heading {
+  border-bottom: 1px solid #d6d8cf;
+  padding-bottom: 18px;
+  margin-bottom: 25px;
+}
+
+.ai-number {
+  font: 10px "DM Mono", monospace;
+  color: #879b4e;
+  letter-spacing: 1px;
+}
+
+.ai-result-heading h3 {
+  font: 700 25px Manrope, sans-serif;
+  margin: 10px 0 0;
+}
+
+.ai-result-card h4 {
+  font: 600 14px Manrope, sans-serif;
+  margin: 25px 0 15px;
+}
+
+/* SCREENSHOT GALLERY */
+
+.ai-screenshots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.ai-screenshot {
+  background: #e3e5dc;
+  padding: 10px;
+  text-align: center;
+  min-width: 0;
+}
+
+.ai-screenshot img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+  background: #fff;
+}
+
+.screenshot-placeholder {
+  width: 100%;
+  height: 180px;
+  background: #e9eae2;
+  border: 1px dashed #b8bcae;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #858a7d;
+  font-size: 11px;
+}
+
+.screenshot-placeholder span {
+  font-size: 25px;
+}
+
+.ai-screenshot label {
+  display: block;
+  font: 10px "DM Mono", monospace;
+  color: #777b72;
+  padding: 12px 0 3px;
+}
+
+/* LIVE APPLICATION PREVIEW */
+
+.live-app-placeholder {
+  width: 100%;
+  height: 500px;
+  background: #fff;
+  border: 1px solid #dedfd7;
+  overflow: hidden;
+}
+
+.live-app-placeholder iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.live-app-link {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 12px 18px;
+  background: #20231f;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.live-app-link:hover {
+  background: #46513a;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 650px) {
+  .ai-result-card {
+    padding: 17px;
+  }
+
+  .ai-screenshots {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-screenshot img,
+  .screenshot-placeholder {
+    height: 220px;
+  }
+
+  .live-app-placeholder {
+    height: 400px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<header class="site-header">
+
+  <a class="brand" href="index.html">
+    <span class="brand-mark">S/</span>
+    <span>
+      Same Brief
+      <span class="brand-muted">, Different Interfaces</span>
+    </span>
+  </a>
+
+  <button class="menu-toggle"
+    aria-label="Open navigation"
+    aria-expanded="false">☰</button>
+
+  <nav class="main-nav">
+    <a href="index.html">Overview</a>
+    <a href="application-1.html">Application 01</a>
+    <a href="application-2.html">Application 02</a>
+    <a class="active" href="application-3.html">Application 03</a>
+  </nav>
+
+</header>
+
+
+<main>
+
+<!-- PAGE INTRODUCTION -->
+
+<section class="detail-hero">
+
+  <div class="wrap">
+
+    <p class="breadcrumb">
+      <a href="index.html">OVERVIEW</a> / APPLICATION 03
+    </p>
+
+    <p class="eyebrow">
+      THE EXPERIMENT / APPLICATION 03
+    </p>
+
+    <h1>
+      Application <em>03.</em><br>
+      Membership System
+    </h1>
+
+    <p class="detail-lede">
+      This application explores how different AI systems create
+      a gym membership management website. Customers should be
+      able to explore membership options, purchase a membership
+      and show proof of their active membership when arriving
+      at the gym.
+    </p>
+
+    <div class="detail-meta">
+
+      <div>
+        <span>APPLICATION TYPE</span>
+        <span>Gym Membership System</span>
+      </div>
+
+      <div>
+        <span>AI SYSTEMS TESTED</span>
+        <span>ChatGPT, Gemini, Claude</span>
+      </div>
+
+      <div>
+        <span>ITERATIONS</span>
+        <span>5 Prompts</span>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- MAIN CONTENT -->
+
+<section class="detail-content wrap">
+
+<div class="detail-layout">
+
+<!-- SIDE NAVIGATION -->
+
+<aside class="detail-sidebar">
+
+  <p>ON THIS PAGE</p>
+
+  <a href="#brief">The brief</a>
+  <a href="#prompts">Prompt sequence</a>
+  <a href="#outputs">AI outputs</a>
+  <a href="#evidence">Development evidence</a>
+  <a href="#evaluation">Evaluation</a>
+  <a href="#testing">User testing</a>
+  <a href="#findings">Key findings</a>
+
+</aside>
+
+
 <div class="detail-main">
-<section id="brief"><p class="eyebrow">01 — THE TASK</p><h2>What are we asking AI to build?</h2><p class="section-intro">Describe the problem this application solves and the core features it needs. Keep the requirements functional rather than describing a preferred visual style.</p><div class="placeholder"><strong>YOUR CONTENT GOES HERE</strong><br>Write the original application brief here. Include the intended user, the main task and the essential features.</div></section>
-<section id="prompts"><p class="eyebrow">02 — THE INPUT</p><h2>The prompt sequence.</h2><p class="section-intro">Record the exact prompts used, in order. The same sequence should be given to every AI system so the comparison stays consistent.</p><div class="prompt-list"><div class="prompt-item"><span>START PROMPT</span><p>Make a web application that lets gym customers manage their memberships. Build a mostly complete web application in one message. Use the programming language that you think will be best for this.</p></div><div class="prompt-item"><span>PROMPT 01</span><p>The application should ask customers to sign in or be able to access the website as a guest.</p></div><div class="prompt-item"><span>PROMPT 02</span><p>The application should offer different membership tiers. Customers should be able to compare what each tier includes, its price and how long it lasts</p></div><div class="prompt-item"><span>PROMPT 03</span><p>The application should allow customers to pay for a membership (simulated, no real payments).</p></div><div class="prompt-item"><span>PROMPT 04</span><p>The application should allow customers to show proof of their active membership when they arrive at the gym.</p></div></div><div class="placeholder">Add or remove prompt blocks to match the actual sequence. Do not rewrite the prompts after the experiment.</div></section>
-<section id="outputs"><p class="eyebrow">03 — THE RESULTS</p><h2>What did each AI produce?</h2><p class="section-intro">Introduce the versions you generated. Link to a live application if available, or use screenshots to show the result.</p><div class="placeholder"><strong>AI SYSTEM 01 — [NAME / MODEL]</strong><br>Summarise the result and add a link to the working version or screenshots.<br><br><strong>AI SYSTEM 02 — [NAME / MODEL]</strong><br>Summarise the result and add a link to the working version or screenshots.<br><br><strong>AI SYSTEM 03 — [NAME / MODEL]</strong><br>Summarise the result and add a link to the working version or screenshots.</div></section>
-<section id="evidence"><p class="eyebrow">04 — THE PROCESS</p><h2>Development evidence.</h2><p class="section-intro">Show how each version changed after each prompt. Label every image with the AI system and prompt stage.</p><div class="evidence-grid"><div class="evidence-slot"><div><b>AI SYSTEM 01 / STAGE 01</b>+ Add screenshot</div></div><div class="evidence-slot"><div><b>AI SYSTEM 02 / STAGE 01</b>+ Add screenshot</div></div><div class="evidence-slot"><div><b>AI SYSTEM 03 / STAGE 01</b>+ Add screenshot</div></div><div class="evidence-slot"><div><b>ITERATION / COMPARISON</b>+ Add screenshot</div></div></div><div class="placeholder">Replace these placeholders with screenshots. Keep image sizes and labels consistent to make differences easy to see.</div></section>
-<section id="evaluation"><p class="eyebrow">05 — THE COMPARISON</p><h2>Evaluating the experience.</h2><p class="section-intro">Use the same criteria for each version. Support your judgements with observations, examples and relevant UX research where appropriate.</p><table class="evaluation-table"><thead><tr><th>CRITERION</th><th>AI SYSTEM 01</th><th>AI SYSTEM 02</th><th>AI SYSTEM 03</th></tr></thead><tbody><tr><td>Functionality</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr><tr><td>Usability</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr><tr><td>Accessibility</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr><tr><td>Visual design</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr><tr><td>Consistency</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr><tr><td>Responsiveness</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr></tbody></table></section>
-<section id="testing"><p class="eyebrow">06 — USER FEEDBACK</p><h2>What did people think?</h2><p class="section-intro">Describe who tested the applications, the tasks they completed and the feedback you collected. Use the same tasks across versions.</p><div class="placeholder"><strong>TEST METHOD</strong><br>[Who took part? What tasks did they try?]<br><br><strong>OBSERVATIONS & QUOTES</strong><br>[Add useful feedback, points of confusion and patterns you noticed.]</div></section>
-<section id="findings"><p class="eyebrow">07 — THE TAKEAWAY</p><h2>What did this comparison reveal?</h2><p class="section-intro">Identify similarities, differences, strengths, weaknesses and any unexpected results. There does not need to be one overall winner.</p><div class="placeholder"><strong>YOUR KEY FINDINGS</strong><br>1. [Finding one]<br>2. [Finding two]<br>3. [Finding three]<br><br><strong>WHAT I WOULD DO NEXT</strong><br>[What would you change, test or investigate further?]</div></section>
-<div class="detail-end"><h3>One application is one part of the picture.</h3><p>Compare this result with the other applications to build a wider understanding of how the AI systems behaved.</p><a href="application-1.html">NEXT: APPLICATION 01 →</a></div>
-</div></div></section></main>
-<footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark">S/</span><span>Same Brief<span class="brand-muted">, Different Interfaces</span></span></a><span>STUDENT PROJECT / AI-GENERATED UI & UX</span><a href="index.html">BACK TO OVERVIEW ↑</a></footer><script src="script.js"></script></body></html>
+
+
+<!-- 01 THE BRIEF -->
+
+<section id="brief">
+
+  <p class="eyebrow">01 — THE TASK</p>
+
+  <h2>What are we asking AI to build?</h2>
+
+  <p class="section-intro">
+    The task is to create a gym membership management
+    application that allows customers to manage their
+    memberships online.
+  </p>
+
+  <div class="placeholder">
+
+    <strong>APPLICATION REQUIREMENTS</strong><br><br>
+
+    The application should allow customers to:
+
+    <br><br>
+
+    - Sign in or access the website as a guest.<br>
+    - View and compare different membership tiers.<br>
+    - See membership prices and durations.<br>
+    - Purchase a membership using simulated payments.<br>
+    - Show proof of an active membership when arriving at the gym.
+
+  </div>
+
+</section>
+
+
+<!-- 02 PROMPTS -->
+
+<section id="prompts">
+
+  <p class="eyebrow">02 — THE INPUT</p>
+
+  <h2>The prompt sequence.</h2>
+
+  <p class="section-intro">
+    The same sequence of prompts was given to each AI system
+    to see how their applications developed over time.
+  </p>
+
+  <div class="prompt-list">
+
+    <div class="prompt-item">
+      <span>START PROMPT</span>
+      <p>
+        Make a web application that lets gym customers manage
+        their memberships. Build a mostly complete web application
+        in one message. Use the programming language that you
+        think will be best for this.
+      </p>
+    </div>
+
+    <div class="prompt-item">
+      <span>PROMPT 01</span>
+      <p>
+        The application should ask customers to sign in or be
+        able to access the website as a guest.
+      </p>
+    </div>
+
+    <div class="prompt-item">
+      <span>PROMPT 02</span>
+      <p>
+        The application should offer different membership tiers.
+        Customers should be able to compare what each tier includes,
+        its price and how long it lasts
+      </p>
+    </div>
+
+    <div class="prompt-item">
+      <span>PROMPT 03</span>
+      <p>
+        The application should allow customers to pay for a
+        membership (simulated, no real payments).
+      </p>
+    </div>
+
+    <div class="prompt-item">
+      <span>PROMPT 04</span>
+      <p>
+        The application should allow customers to show proof
+        of their active membership when they arrive at the gym.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- 03 AI RESULTS -->
+
+<section id="outputs">
+
+  <p class="eyebrow">03 — THE RESULTS</p>
+
+  <h2>Three AIs. Three different results.</h2>
+
+  <p class="section-intro">
+    Each AI system was given the same prompts to create
+    a gym membership management application. Explore the
+    screenshots and interact with the applications below
+    to compare their results.
+  </p>
+
+
+  <div class="ai-results">
+
+
+    <!-- CHATGPT RESULTS -->
+
+    <article class="ai-result-card">
+
+      <div class="ai-result-heading">
+        <span class="ai-number">01 / AI SYSTEM</span>
+        <h3>ChatGPT</h3>
+      </div>
+
+      <p class="section-intro">
+        The gym membership application generated by ChatGPT.
+      </p>
+
+      <h4>Application screenshots</h4>
+
+      <div class="ai-screenshots">
+
+        <div class="ai-screenshot">
+          <div class="screenshot-placeholder">
+            <span>＋</span>
+            Add screenshot
+          </div>
+          <label>Initial version</label>
+        </div>
+
+        <div class="ai-screenshot">
+          <div class="screenshot-placeholder">
+            <span>＋</span>
+            Add screenshot
+          </div>
+          <label>Updated version</label>
+        </div>
+
+        <div class="ai-screenshot">
+          <div class="screenshot-placeholder">
+            <span>＋</span>
+            Add screenshot
+          </div>
+          <label>Final version</label>
+        </div>
+
+      </div>
+
+      <h4>Live web application</h4>
+
+      <div class="live-app-placeholder">
+
+        <iframe
+          src="about:blank"
+          title="ChatGPT gym membership application"
+          loading="lazy">
+        </iframe>
+
+      </div>
+
+      <a class="live-app-link"
+         href="#"
+         target="_blank"
+         rel="noopener">
+        Open ChatGPT application ↗
+      </a>
+
+    </article>
+
+
+
+    <!-- GEMINI RESULTS -->
+
+    <article class="ai-result-card">
+
+      <div class="ai-result-heading">
+        <span class="ai-number">02 / AI SYSTEM</span>
+        <h3>Gemini</h3>
+      </div>
+
+      <p class="section-intro">
+        The gym membership application generated by Gemini.
+      </p>
+
+      <h4>Application screenshots</h4>
+
+      <div class="ai-screenshots">
+
+        <div class="ai-screenshot">
+          <div class="screenshot-placeholder">
+            <span>＋</span>
+            Add screenshot
+          </div>
+          <label>Initial version</label>
+        </div>
+
+        <div class="ai-screenshot">
+          <div class="screenshot-placeholder">
+            <span>＋</span>
+            Add screenshot
+          </div>
+          <label>Updated version</label>
+        </div>
+
+        <div class="ai-screenshot">
+          <div class="screenshot-placeholder">
+            <span>＋</span>
+            Add screenshot
+          </div>
+          <label>Final version</label>
+        </div>
+
+      </div>
+
+      <h4>Live web application</h4>
+
+      <div class="live-app-placeholder">
+
+        <iframe
+          src="about:blank"
+          title="Gemini gym membership application"
+          loading="lazy">
+        </iframe>
+
+      </div>
+
+      <a class="live-app-link"
+         href="#"
+         target="_blank"
+         rel="noopener">
+        Open Gemini application ↗
+      </a>
+
+    </article>
+
+
+
+    <!-- CLAUDE RESULTS -->
+
+    <article class="ai-result-card">
+
+      <div class="ai-result-heading">
+        <span class="ai-number">03 / AI SYSTEM</span>
+        <h3>Claude</h3>
+      </div>
+
+      <p class="section-intro">
+        The gym membership application generated by Claude.
+      </p>
+
+      <h4>Application screenshots</h4>
+
+      <div class="ai-screenshots">
+
+        <div class="ai-screenshot">
+          <div class="screenshot-placeholder">
+            <span>＋</span>
+            Add screenshot
+          </div>
+          <label>Initial version</label>
+        </div>
+
+        <div class="ai-screenshot">
+          <div class="screenshot-placeholder">
+            <span>＋</span>
+            Add screenshot
+          </div>
+          <label>Updated version</label>
+        </div>
+
+        <div class="ai-screenshot">
+          <div class="screenshot-placeholder">
+            <span>＋</span>
+            Add screenshot
+          </div>
+          <label>Final version</label>
+        </div>
+
+      </div>
+
+      <h4>Live web application</h4>
+
+      <div class="live-app-placeholder">
+
+        <iframe
+          src="about:blank"
+          title="Claude gym membership application"
+          loading="lazy">
+        </iframe>
+
+      </div>
+
+      <a class="live-app-link"
+         href="#"
+         target="_blank"
+         rel="noopener">
+        Open Claude application ↗
+      </a>
+
+    </article>
+
+
+  </div>
+
+</section>
+
+
+
+<!-- 04 DEVELOPMENT EVIDENCE -->
+
+<section id="evidence">
+
+  <p class="eyebrow">04 — THE PROCESS</p>
+
+  <h2>Development evidence.</h2>
+
+  <p class="section-intro">
+    Show how each version changed after each prompt.
+    Label every image with the AI system and prompt stage.
+  </p>
+
+  <div class="evidence-grid">
+
+    <div class="evidence-slot">
+      <div>
+        <b>AI SYSTEM 01 / STAGE 01</b>
+        + Add screenshot
+      </div>
+    </div>
+
+    <div class="evidence-slot">
+      <div>
+        <b>AI SYSTEM 02 / STAGE 01</b>
+        + Add screenshot
+      </div>
+    </div>
+
+    <div class="evidence-slot">
+      <div>
+        <b>AI SYSTEM 03 / STAGE 01</b>
+        + Add screenshot
+      </div>
+    </div>
+
+    <div class="evidence-slot">
+      <div>
+        <b>ITERATION / COMPARISON</b>
+        + Add screenshot
+      </div>
+    </div>
+
+  </div>
+
+  <div class="placeholder">
+    Replace these placeholders with screenshots. Keep image
+    sizes and labels consistent to make differences easy to see.
+  </div>
+
+</section>
+
+
+
+<!-- 05 EVALUATION -->
+
+<section id="evaluation">
+
+  <p class="eyebrow">05 — THE COMPARISON</p>
+
+  <h2>Evaluating the experience.</h2>
+
+  <p class="section-intro">
+    Use the same criteria for each version. Support your
+    judgements with observations, examples and relevant
+    UX research where appropriate.
+  </p>
+
+  <table class="evaluation-table">
+
+    <thead>
+      <tr>
+        <th>CRITERION</th>
+        <th>CHATGPT</th>
+        <th>GEMINI</th>
+        <th>CLAUDE</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr>
+        <td>Functionality</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+      </tr>
+
+      <tr>
+        <td>Usability</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+      </tr>
+
+      <tr>
+        <td>Accessibility</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+      </tr>
+
+      <tr>
+        <td>Visual design</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+      </tr>
+
+      <tr>
+        <td>Consistency</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+      </tr>
+
+      <tr>
+        <td>Responsiveness</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+        <td>[Your observations]</td>
+      </tr>
+
+    </tbody>
+
+  </table>
+
+</section>
+
+
+
+<!-- 06 USER TESTING -->
+
+<section id="testing">
+
+  <p class="eyebrow">06 — USER FEEDBACK</p>
+
+  <h2>What did people think?</h2>
+
+  <p class="section-intro">
+    Describe who tested the applications, the tasks they
+    completed and the feedback you collected. Use the
+    same tasks across versions.
+  </p>
+
+  <div class="placeholder">
+
+    <strong>TEST METHOD</strong><br>
+    [Who took part? What tasks did they try?]
+
+    <br><br>
+
+    <strong>OBSERVATIONS & QUOTES</strong><br>
+    [Add useful feedback, points of confusion and
+    patterns you noticed.]
+
+  </div>
+
+</section>
+
+
+
+<!-- 07 FINDINGS -->
+
+<section id="findings">
+
+  <p class="eyebrow">07 — THE TAKEAWAY</p>
+
+  <h2>What did this comparison reveal?</h2>
+
+  <p class="section-intro">
+    Identify similarities, differences, strengths, weaknesses
+    and any unexpected results. There does not need to be
+    one overall winner.
+  </p>
+
+  <div class="placeholder">
+
+    <strong>YOUR KEY FINDINGS</strong><br>
+
+    1. [Finding one]<br>
+    2. [Finding two]<br>
+    3. [Finding three]
+
+    <br><br>
+
+    <strong>WHAT I WOULD DO NEXT</strong><br>
+
+    [What would you change, test or investigate further?]
+
+  </div>
+
+</section>
+
+
+
+<!-- END OF PAGE -->
+
+<div class="detail-end">
+
+  <h3>One application is one part of the picture.</h3>
+
+  <p>
+    Compare this result with the other applications to build
+    a wider understanding of how the AI systems behaved.
+  </p>
+
+  <a href="application-1.html">
+    NEXT: APPLICATION 01 →
+  </a>
+
+</div>
+
+
+</div>
+</div>
+</section>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="site-footer">
+
+  <a class="brand" href="index.html">
+    <span class="brand-mark">S/</span>
+    <span>
+      Same Brief
+      <span class="brand-muted">, Different Interfaces</span>
+    </span>
+  </a>
+
+  <span>STUDENT PROJECT / AI-GENERATED UI & UX</span>
+
+  <a href="index.html">BACK TO OVERVIEW ↑</a>
+
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
