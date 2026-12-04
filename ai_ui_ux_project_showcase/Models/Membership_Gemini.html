@@ -1,0 +1,1093 @@
+<!-- ... existing code ... -->
+<body class="bg-slate-50 text-slate-900 dark:bg-apex-dark dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-apex-lime selection:text-slate-950">
+
+    <!-- ==================== AUTHENTICATION & GUEST GATEWAY SCREEN ==================== -->
+    <div id="auth-gateway" class="fixed inset-0 z-[60] overflow-y-auto bg-slate-100/95 dark:bg-[#07080b]/95 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6">
+        <!-- Ambient Radial Glows -->
+        <div class="fixed -top-32 -left-32 w-96 h-96 rounded-full bg-apex-lime/20 blur-3xl pointer-events-none"></div>
+        <div class="fixed -bottom-32 -right-32 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none"></div>
+
+        <!-- Theme Toggle on Gateway -->
+        <button onclick="toggleTheme()" class="fixed top-5 right-5 z-10 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-apex-card/80 backdrop-blur-md border border-slate-200 dark:border-apex-border text-xs font-bold shadow-sm hover:scale-105 transition" aria-label="Toggle Theme">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-apex-lime"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+            <span class="dark:hidden">Dark Mode</span>
+            <span class="hidden dark:inline">Light Mode</span>
+        </button>
+
+        <div class="relative w-full max-w-5xl rounded-3xl bg-white/90 dark:bg-apex-card/90 backdrop-blur-2xl border border-slate-200/90 dark:border-apex-border shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            
+            <!-- Left Athletic Showcase Column (5 cols) -->
+            <div class="lg:col-span-5 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#c8f135 1px, transparent 1px); background-size: 20px 20px;"></div>
+                <div class="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-apex-lime/20 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-apex-lime flex items-center justify-center text-slate-950 shadow-lg shadow-apex-lime/25">
+                            <i data-lucide="zap" class="w-6 h-6 fill-current"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-extrabold tracking-tight text-xl leading-none">APEX FITNESS</h1>
+                            <p class="text-[11px] font-bold tracking-widest uppercase text-apex-lime mt-1">Salford Flagship Club</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 space-y-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider text-apex-lime">
+                            <span class="w-2 h-2 rounded-full bg-apex-lime animate-pulse"></span> 24/7 Biometric & QR Access
+                        </span>
+                        <h2 class="text-3xl font-extrabold tracking-tight leading-tight">
+                            Train Without Limits. Manage Everything in One Place.
+                        </h2>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Instant QR turnstile check-in, live studio class reservations, flexible plan upgrades, and transparent billing controls.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Live Club Telemetry Strip -->
+                <div class="relative z-10 mt-10 pt-6 border-t border-white/10 grid grid-cols-2 gap-4">
+                    <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Club Capacity</span>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <span class="text-base font-extrabold">42% Full</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400">Optimal training flow</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Open Hours</span>
+                        <span class="text-base font-extrabold mt-1 block">24 / 7 / 365</span>
+                        <span class="text-[11px] text-apex-lime">Staffed 6am – 10pm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form & Guest Access Column (7 cols) -->
+            <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between">
+                <div>
+                    <!-- Auth Mode Switcher Tabs -->
+                    <div class="flex items-center justify-between gap-4 border-b border-slate-200 dark:border-apex-border pb-4">
+                        <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-apex-dark border border-slate-200 dark:border-apex-border">
+                            <button type="button" id="auth-tab-signin" onclick="switchAuthTab('signin')" class="px-4 py-2 rounded-lg text-xs font-extrabold transition bg-white dark:bg-apex-card text-slate-900 dark:text-white shadow-xs">
+                                Member Sign In
+                            </button>
+                            <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500 dark:text-apex-muted hover:text-slate-900 dark:hover:text-white">
+                                Create Account / Join
+                            </button>
+                        </div>
+                        <span class="hidden sm:inline-block text-xs font-semibold text-slate-400">Member Portal v2.4</span>
+                    </div>
+
+                    <!-- SIGN IN FORM -->
+                    <form id="gateway-signin-form" onsubmit="handleSignInSubmit(event)" class="mt-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-xl font-extrabold">Welcome Back, Athlete</h3>
+                                <p class="text-xs text-slate-500 dark:text-apex-muted mt-0.5">Sign in to access your QR pass, classes, and billing.</p>
+                            </div>
+                            <button type="button" onclick="fillDemoCredentials()" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 dark:bg-apex-lime/15 text-emerald-700 dark:text-apex-lime border border-emerald-500/20 dark:border-apex-lime/30 text-xs font-extrabold hover:opacity-90 transition flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Fill Demo Member Credentials
+                            </button>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-apex-muted mb-1.5">Email Address</label>
+                            <div class="relative">
+                                <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="email" id="signin-email" required placeholder="alex.mercer@apexfit.io" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-apex-dark border border-slate-200 dark:border-apex-border text-sm font-medium focus:outline-none focus:border-emerald-500 dark:focus:border-apex-lime">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-apex-muted">Password</label>
+                                <span class="text-[11px] text-slate-400">Any 4+ chars accepted for demo</span>
+                            </div>
+                            <div class="relative">
+                                <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="password" id="signin-password" required minlength="4" placeholder="••••••••••••" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-apex-dark border border-slate-200 dark:border-apex-border text-sm font-medium focus:outline-none focus:border-emerald-500 dark:focus:border-apex-lime">
+                            </div>
+                        </div>
+
+                        <p id="auth-error-msg" class="hidden text-xs font-bold text-rose-500 bg-rose-500/10 border border-rose-500/20 px-3.5 py-2 rounded-xl"></p>
+
+                        <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-apex-lime hover:bg-apex-limeHover text-slate-950 font-extrabold text-sm shadow-md shadow-apex-lime/20 transition active:scale-[0.99] flex items-center justify-center gap-2">
+                            <span>Sign In to Member Portal</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+
+                    <!-- CREATE ACCOUNT / JOIN FORM -->
+                    <form id="gateway-register-form" onsubmit="handleRegisterSubmit(event)" class="hidden mt-6 space-y-4">
+                        <div>
+                            <h3 class="text-xl font-extrabold">Join Apex Fitness Club</h3>
+                            <p class="text-xs text-slate-500 dark:text-apex-muted mt-0.5">Create an instant membership with zero joining fee today.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-apex-muted mb-1">Full Name</label>
+                                <input type="text" id="reg-name" required placeholder="Taylor Morgan" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-apex-dark border border-slate-200 dark:border-apex-border text-sm font-medium focus:outline-none focus:border-emerald-500 dark:focus:border-apex-lime">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-apex-muted mb-1">Email Address</label>
+                                <input type="email" id="reg-email" required placeholder="taylor@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-apex-dark border border-slate-200 dark:border-apex-border text-sm font-medium focus:outline-none focus:border-emerald-500 dark:focus:border-apex-lime">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-apex-muted mb-1">Create Password</label>
+                                <input type="password" id="reg-password" required minlength="4" placeholder="Min. 4 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-apex-dark border border-slate-200 dark:border-apex-border text-sm font-medium focus:outline-none focus:border-emerald-500 dark:focus:border-apex-lime">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-apex-muted mb-1">Select Membership Tier</label>
+                                <select id="reg-plan-tier" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-apex-dark border border-slate-200 dark:border-apex-border text-sm font-bold focus:outline-none focus:border-emerald-500 dark:focus:border-apex-lime">
+                                    <option value="basic">Basic Core — £45/mo</option>
+                                    <option value="pro" selected>Pro All-Access — £79/mo</option>
+                                    <option value="elite">Elite Performance — £129/mo</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-apex-lime hover:bg-apex-limeHover text-slate-950 font-extrabold text-sm shadow-md shadow-apex-lime/20 transition active:scale-[0.99] flex items-center justify-center gap-2">
+                            <span>Activate Membership & Enter</span>
+                            <i data-lucide="zap" class="w-4 h-4 fill-current"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Divider & Prominent Guest Access Option -->
+                <div class="mt-6 pt-5 border-t border-slate-200 dark:border-apex-border">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-apex-dark/90 border border-slate-200 dark:border-apex-border">
+                        <div>
+                            <p class="text-xs font-extrabold">Just browsing our club & timetable?</p>
+                            <p class="text-[11px] text-slate-500 dark:text-apex-muted">Explore weekly studio classes, facility hours & membership tiers without signing in.</p>
+                        </div>
+                        <button type="button" onclick="enterAsGuest()" class="w-full sm:w-auto shrink-0 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white hover:opacity-90 text-white dark:text-slate-950 text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-xs">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                            <span>Explore as Guest</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Persistent Guest Mode Top Banner (Visible only when authMode === 'guest') -->
+    <div id="guest-top-banner" class="hidden sticky top-0 z-40 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-[#171c26] dark:via-[#1e2533] dark:to-[#171c26] text-white border-b border-apex-lime/40 px-4 py-2.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs">
+                <span class="px-2 py-0.5 rounded-md bg-apex-lime text-slate-950 font-extrabold uppercase tracking-wider text-[10px]">Guest Preview Mode</span>
+                <span class="text-slate-200 font-medium">Sign in or join to unlock your digital QR pass, book classes, and manage billing.</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openAuthGateway('signin')" class="px-3.5 py-1.5 rounded-lg bg-apex-lime hover:bg-apex-limeHover text-slate-950 font-extrabold text-xs transition shadow-xs">
+                    Sign In / Join
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Layout Container -->
+    <div id="portal-shell" class="min-h-screen flex flex-col lg:flex-row">
+<!-- ... existing code ... -->
+                    <div class="flex items-center gap-3">
+                        <div id="sidebar-avatar" class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-500 to-apex-lime text-slate-950 font-bold flex items-center justify-center text-base shrink-0">
+                            AM
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p id="sidebar-member-name" class="font-bold text-sm truncate">Alex Mercer</p>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span id="sidebar-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span id="sidebar-tier-badge" class="text-xs font-medium text-slate-500 dark:text-apex-muted truncate">Pro All-Access</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="sidebar-pass-btn" onclick="handlePassButtonClick()" class="mt-3.5 w-full py-2.5 px-3 rounded-xl bg-apex-lime hover:bg-apex-limeHover text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98]">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        <span id="sidebar-pass-btn-label">Digital Check-In Pass</span>
+                    </button>
+                </div>
+<!-- ... existing code ... -->
+            <!-- Sidebar Footer Controls -->
+            <div class="p-4 border-t border-slate-200 dark:border-apex-border space-y-2">
+                <div class="flex items-center justify-between px-2 py-1">
+                    <span class="text-xs font-medium text-slate-500 dark:text-apex-muted">Appearance</span>
+                    <button onclick="toggleTheme()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-apex-dark border border-slate-200 dark:border-apex-border text-xs font-semibold hover:border-slate-300 dark:hover:border-slate-700 transition">
+                        <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block text-apex-lime"></i>
+                        <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden text-slate-700"></i>
+                        <span class="dark:hidden">Dark Mode</span>
+                        <span class="hidden dark:inline">Light Mode</span>
+                    </button>
+                </div>
+                <button id="sidebar-auth-action-btn" onclick="signOutToGateway()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-apex-dark hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span id="sidebar-auth-action-label">Sign Out</span>
+                </button>
+                <button onclick="confirmResetDemo()" class="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl text-[11px] font-medium text-slate-500 dark:text-apex-muted hover:text-rose-500 dark:hover:text-rose-400 hover:bg-rose-500/10 transition">
+                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                    <span>Reset Demo Data</span>
+                </button>
+            </div>
+        </aside>
+<!-- ... existing code ... -->
+                    <button onclick="switchView('classes')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-apex-border bg-white dark:bg-apex-card text-xs font-bold hover:border-slate-300 dark:hover:border-slate-700 transition flex items-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4 text-emerald-500 dark:text-apex-lime"></i>
+                        <span>Book a Class</span>
+                    </button>
+                    <button onclick="handlePassButtonClick()" class="px-4 py-2 rounded-xl bg-apex-lime hover:bg-apex-limeHover text-slate-950 text-xs font-bold shadow-sm transition flex items-center gap-2">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        <span id="topbar-pass-label">Club Check-In</span>
+                    </button>
+                    <button onclick="signOutToGateway()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-apex-border bg-white dark:bg-apex-card hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold transition flex items-center gap-1.5" title="Switch Account or Sign Out">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5 text-slate-500"></i>
+                        <span id="topbar-auth-label">Sign Out</span>
+                    </button>
+                </div>
+            </div>
+<!-- ... existing code ... -->
+                                <!-- Interactive Mini QR Card (Locked overlay in Guest Mode) -->
+                                <div onclick="handlePassButtonClick()" class="relative cursor-pointer group bg-white text-slate-950 p-4 rounded-2xl shadow-lg flex flex-col items-center justify-center shrink-0 sm:w-44 hover:scale-[1.03] transition overflow-hidden">
+                                    <div id="mini-qr-container" class="w-24 h-24 flex items-center justify-center transition">
+                                        <!-- Generated SVG QR -->
+                                    </div>
+                                    <!-- Guest Lock Overlay -->
+                                    <div id="guest-qr-lock-overlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-xs text-white p-3 flex flex-col items-center justify-center text-center">
+                                        <div class="w-8 h-8 rounded-full bg-apex-lime/20 text-apex-lime flex items-center justify-center mb-1.5">
+                                            <i data-lucide="lock" class="w-4 h-4"></i>
+                                        </div>
+                                        <span class="text-[11px] font-extrabold leading-tight">Sign In to Unlock Pass</span>
+                                        <span class="mt-1 px-2 py-0.5 rounded-md bg-apex-lime text-slate-950 text-[10px] font-extrabold">Unlock Now</span>
+                                    </div>
+                                    <span id="mini-qr-caption" class="mt-2.5 text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1 text-slate-800 group-hover:text-emerald-600 transition">
+                                        <i data-lucide="maximize-2" class="w-3 h-3"></i> Tap to Scan
+                                    </span>
+                                </div>
+                            </div>
+<!-- ... existing code ... -->
+                            <!-- Active Streak / Live Club Capacity -->
+                            <div class="rounded-3xl bg-white dark:bg-apex-card p-5 border border-slate-200 dark:border-apex-border flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span id="stat-card2-title" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-apex-muted">Weekly Streak</span>
+                                    <div class="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-500 flex items-center justify-center">
+                                        <i data-lucide="flame" class="w-5 h-5 fill-current"></i>
+                                    </div>
+                                </div>
+                                <div class="mt-3 flex items-end justify-between">
+                                    <div>
+                                        <span id="stat-streak-count" class="text-3xl font-extrabold">6 Weeks</span>
+                                        <p id="stat-streak-sub" class="text-xs text-slate-500 dark:text-apex-muted mt-0.5">Personal best: 9 weeks</p>
+                                    </div>
+                                    <button id="log-visit-btn" onclick="simulateClubCheckIn()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-apex-dark hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-bold transition">
+                                        + Log Visit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guest Live Club Hours & Amenities Strip (Visible only in Guest Mode) -->
+                    <div id="guest-club-highlights" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="rounded-2xl bg-white dark:bg-apex-card p-5 border border-slate-200 dark:border-apex-border flex items-center gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 dark:bg-apex-lime/15 text-emerald-600 dark:text-apex-lime flex items-center justify-center shrink-0">
+                                <i data-lucide="activity" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Live Club Capacity</p>
+                                <p class="text-base font-extrabold mt-0.5">42% Full <span class="text-xs font-semibold text-emerald-500">(Quiet)</span></p>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl bg-white dark:bg-apex-card p-5 border border-slate-200 dark:border-apex-border flex items-center gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Club Opening Hours</p>
+                                <p class="text-base font-extrabold mt-0.5">Open 24/7 <span class="text-xs font-normal text-slate-400">• Salford</span></p>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl bg-white dark:bg-apex-card p-5 border border-slate-200 dark:border-apex-border flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Ready to Train?</p>
+                                <p class="text-sm font-extrabold mt-0.5">Claim £0 Joining Fee</p>
+                            </div>
+                            <button onclick="openAuthGateway('register')" class="px-4 py-2 rounded-xl bg-apex-lime hover:bg-apex-limeHover text-slate-950 text-xs font-extrabold shrink-0">
+                                Join Now
+                            </button>
+                        </div>
+                    </div>
+<!-- ... existing code ... -->
+                <!-- ==================== 4. PROFILE & FREEZE/CANCEL CONTROLS VIEW ==================== -->
+                <section id="view-profile" class="hidden space-y-6">
+                    <!-- Guest Visitor Card (Visible only in Guest Mode) -->
+                    <div id="guest-profile-card" class="hidden rounded-3xl bg-white dark:bg-apex-card p-8 sm:p-10 border border-slate-200 dark:border-apex-border text-center max-w-2xl mx-auto">
+                        <div class="w-16 h-16 rounded-2xl bg-apex-lime/20 text-emerald-700 dark:text-apex-lime flex items-center justify-center mx-auto">
+                            <i data-lucide="user-check" class="w-8 h-8"></i>
+                        </div>
+                        <span class="inline-block mt-4 px-3 py-1 rounded-full bg-slate-100 dark:bg-apex-dark text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-apex-muted">Guest Visitor</span>
+                        <h3 class="text-2xl font-extrabold mt-2">Create Your Apex Member Profile</h3>
+                        <p class="text-sm text-slate-500 dark:text-apex-muted mt-2 max-w-md mx-auto">
+                            You're currently exploring Apex Fitness Club as a guest. Sign in to your existing account or register in seconds to unlock your QR pass, class reservations, and membership controls.
+                        </p>
+                        <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                            <button onclick="openAuthGateway('register')" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-apex-lime hover:bg-apex-limeHover text-slate-950 text-xs font-extrabold shadow-sm transition">
+                                Create Free Account & Join
+                            </button>
+                            <button onclick="openAuthGateway('signin')" class="w-full sm:w-auto px-6 py-3 rounded-xl border border-slate-200 dark:border-apex-border hover:bg-slate-50 dark:hover:bg-apex-dark text-xs font-bold transition">
+                                Sign In with Demo Account
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="member-profile-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Personal Info & Fitness Goals Form (7 cols) -->
+<!-- ... existing code ... -->
+        const DEFAULT_STATE = {
+            authMode: 'loggedOut', // 'loggedOut' | 'signedIn' | 'guest'
+            currentView: 'dashboard',
+            theme: 'dark',
+            member: {
+                id: 'APX-884920',
+                name: 'Alex Mercer',
+                email: 'alex.mercer@apexfit.io',
+                phone: '+44 7700 900412',
+                goal: 'HIIT & Athletic Conditioning',
+                emergencyName: 'Samira Mercer',
+                emergencyPhone: '+44 7700 900889'
+            },
+            membership: {
+                planId: 'pro',
+                status: 'active', // 'active' | 'frozen' | 'cancelled'
+                renewalDate: 'Jan 03, 2027',
+                freezeStart: null,
+                freezeMonths: 0,
+                discountApplied: false,
+                addons: ['towel_service']
+            },
+            payment: {
+                brand: 'VISA',
+                holder: 'ALEX MERCER',
+                last4: '4829',
+                expiry: '09/29'
+            },
+            stats: {
+                workoutsThisMonth: 14,
+                monthlyGoal: 16,
+                streakWeeks: 6
+            },
+            bookedClassIds: ['c1', 'c5'],
+            checkIns: [
+                { id: 'chk-1', date: 'Dec 03, 2026 • 07:12 AM', zone: 'Main Gym Floor & Turf', type: 'QR Turnstile' },
+                { id: 'chk-2', date: 'Dec 01, 2026 • 05:40 PM', zone: 'Cycle Arena & Sauna', type: 'QR Turnstile' },
+                { id: 'chk-3', date: 'Nov 29, 2026 • 09:22 AM', zone: 'Lifting Bay 2', type: 'QR Turnstile' },
+                { id: 'chk-4', date: 'Nov 27, 2026 • 06:05 PM', zone: 'Combat Ring', type: 'QR Turnstile' }
+            ],
+            invoices: [
+                { id: 'INV-2026-1203', date: 'Dec 03, 2026', desc: 'Pro All-Access + Towel Service', amount: 91.00, status: 'Paid' },
+                { id: 'INV-2026-1103', date: 'Nov 03, 2026', desc: 'Pro All-Access + Towel Service', amount: 91.00, status: 'Paid' },
+                { id: 'INV-2026-1003', date: 'Oct 03, 2026', desc: 'Pro All-Access Membership', amount: 79.00, status: 'Paid' }
+            ],
+            classFilters: {
+                day: 'All',
+                category: 'All',
+                myBookedOnly: false
+            }
+        };
+// ... existing code ...
+        function confirmResetDemo() {
+            appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            saveState();
+            showToast('Demo data restored. Sign in or continue as guest.', 'info');
+        }
+
+        // --- 2B. AUTHENTICATION & GUEST GATEWAY LOGIC ---
+        function isGuestMode() {
+            return appState.authMode === 'guest';
+        }
+
+        function switchAuthTab(tab) {
+            const signInTab = document.getElementById('auth-tab-signin');
+            const regTab = document.getElementById('auth-tab-register');
+            const signInForm = document.getElementById('gateway-signin-form');
+            const regForm = document.getElementById('gateway-register-form');
+            const errEl = document.getElementById('auth-error-msg');
+            if (errEl) errEl.classList.add('hidden');
+
+            if (tab === 'register') {
+                signInTab.className = 'px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500 dark:text-apex-muted hover:text-slate-900 dark:hover:text-white';
+                regTab.className = 'px-4 py-2 rounded-lg text-xs font-extrabold transition bg-white dark:bg-apex-card text-slate-900 dark:text-white shadow-xs';
+                signInForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+            } else {
+                regTab.className = 'px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500 dark:text-apex-muted hover:text-slate-900 dark:hover:text-white';
+                signInTab.className = 'px-4 py-2 rounded-lg text-xs font-extrabold transition bg-white dark:bg-apex-card text-slate-900 dark:text-white shadow-xs';
+                regForm.classList.add('hidden');
+                signInForm.classList.remove('hidden');
+            }
+        }
+
+        function fillDemoCredentials() {
+            document.getElementById('signin-email').value = 'alex.mercer@apexfit.io';
+            document.getElementById('signin-password').value = 'ApexMember2026!';
+            const errEl = document.getElementById('auth-error-msg');
+            if (errEl) errEl.classList.add('hidden');
+            showToast('Demo member credentials filled.', 'info');
+        }
+
+        function handleSignInSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('signin-email').value.trim();
+            const password = document.getElementById('signin-password').value;
+            const errEl = document.getElementById('auth-error-msg');
+
+            if (!email || !email.includes('@') || password.length < 4) {
+                errEl.textContent = 'Please enter a valid email address and password (minimum 4 characters).';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            // If signing in with a custom email (not default), derive clean display name if needed
+            if (email.toLowerCase() !== 'alex.mercer@apexfit.io') {
+                const derivedName = email.split('@')[0]
+                    .replace(/[._-]+/g, ' ')
+                    .replace(/\b\w/g, c => c.toUpperCase());
+                appState.member.email = email;
+                if (appState.member.name === 'Alex Mercer') {
+                    appState.member.name = derivedName;
+                    appState.payment.holder = derivedName.toUpperCase();
+                }
+            } else {
+                appState.member.name = 'Alex Mercer';
+                appState.member.email = 'alex.mercer@apexfit.io';
+                appState.payment.holder = 'ALEX MERCER';
+            }
+
+            appState.authMode = 'signedIn';
+            saveState();
+            showToast(`Welcome back, ${appState.member.name}!`, 'success');
+        }
+
+        function handleRegisterSubmit(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const selectedTier = document.getElementById('reg-plan-tier').value;
+
+            if (!fullName || !email) return;
+
+            const randomIdNum = Math.floor(100000 + Math.random() * 900000);
+            const planObj = PLANS.find(p => p.id === selectedTier) || PLANS[1];
+
+            appState.member.id = `APX-${randomIdNum}`;
+            appState.member.name = fullName;
+            appState.member.email = email;
+            appState.payment.holder = fullName.toUpperCase();
+            appState.membership.planId = planObj.id;
+            appState.membership.status = 'active';
+            appState.membership.addons = [];
+            appState.membership.discountApplied = false;
+            appState.stats.workoutsThisMonth = 1;
+            appState.stats.streakWeeks = 1;
+            appState.bookedClassIds = [];
+            appState.checkIns = [
+                { id: 'chk-welcome', date: 'Today, Dec 03 • Just now', zone: 'Digital Onboarding Pass Issued', type: 'Member Portal' }
+            ];
+            appState.invoices = [
+                {
+                    id: `INV-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+                    date: 'Dec 03, 2026',
+                    desc: `${planObj.name} Membership (£0 Joining Fee)`,
+                    amount: planObj.price,
+                    status: 'Paid'
+                }
+            ];
+
+            appState.authMode = 'signedIn';
+            saveState();
+            showToast(`Welcome to Apex Fitness, ${fullName}! Your ${planObj.name} pass is active.`, 'success');
+        }
+
+        function enterAsGuest() {
+            appState.authMode = 'guest';
+            saveState();
+            showToast('Exploring Apex Fitness in Guest Preview Mode.', 'info');
+        }
+
+        function openAuthGateway(defaultTab = 'signin', preselectedTier = null) {
+            switchAuthTab(defaultTab);
+            if (preselectedTier) {
+                const tierSelect = document.getElementById('reg-plan-tier');
+                if (tierSelect) tierSelect.value = preselectedTier;
+            }
+            const gateway = document.getElementById('auth-gateway');
+            gateway.classList.remove('hidden');
+            gateway.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function signOutToGateway() {
+            appState.authMode = 'loggedOut';
+            saveState();
+            showToast('Signed out of member portal.', 'info');
+        }
+
+        function handlePassButtonClick() {
+            if (isGuestMode()) {
+                openAuthGateway('signin');
+                return;
+            }
+            openCheckInModal();
+        }
+// ... existing code ...
+        // --- 6. RENDER FUNCTIONS ---
+        function renderAll() {
+            const guest = isGuestMode();
+            const gateway = document.getElementById('auth-gateway');
+            const guestBanner = document.getElementById('guest-top-banner');
+
+            // Control Gateway & Guest Top Banner Visibility
+            if (appState.authMode === 'loggedOut') {
+                gateway.classList.remove('hidden');
+                gateway.classList.add('flex');
+                guestBanner.classList.add('hidden');
+            } else {
+                gateway.classList.add('hidden');
+                gateway.classList.remove('flex');
+                if (guest) {
+                    guestBanner.classList.remove('hidden');
+                } else {
+                    guestBanner.classList.add('hidden');
+                }
+            }
+
+            const plan = getCurrentPlan();
+            const totalMonthly = calculateMonthlyTotal();
+            const initials = guest ? 'GV' : getInitials(appState.member.name);
+
+            // Sidebar & Global Identity
+            document.getElementById('sidebar-avatar').textContent = initials;
+            document.getElementById('sidebar-member-name').textContent = guest ? 'Guest Visitor' : appState.member.name;
+            document.getElementById('sidebar-tier-badge').textContent = guest ? 'Preview Access' : plan.name;
+            document.getElementById('nav-booked-count').textContent = guest ? '0' : appState.bookedClassIds.length;
+
+            // Sidebar & Topbar Pass / Auth Button Labels
+            document.getElementById('sidebar-pass-btn-label').textContent = guest ? 'Sign In for QR Pass' : 'Digital Check-In Pass';
+            document.getElementById('topbar-pass-label').textContent = guest ? 'Unlock QR Pass' : 'Club Check-In';
+            document.getElementById('sidebar-auth-action-label').textContent = guest ? 'Sign In / Join' : 'Sign Out';
+            document.getElementById('topbar-auth-label').textContent = guest ? 'Sign In' : 'Sign Out';
+
+            const statusDot = document.getElementById('sidebar-status-dot');
+            const alertPill = document.getElementById('membership-alert-pill');
+            const alertText = document.getElementById('membership-alert-text');
+
+            if (guest) {
+                statusDot.className = 'w-2 h-2 rounded-full bg-sky-400';
+                alertPill.classList.add('hidden');
+                alertPill.classList.remove('flex');
+            } else if (appState.membership.status === 'active') {
+                statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                alertPill.classList.add('hidden');
+                alertPill.classList.remove('flex');
+            } else if (appState.membership.status === 'frozen') {
+                statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                alertPill.classList.remove('hidden');
+                alertPill.classList.add('flex');
+                alertText.textContent = `Frozen (${appState.membership.freezeMonths} mo)`;
+            } else {
+                statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                alertPill.classList.remove('hidden');
+                alertPill.classList.add('flex');
+                alertText.textContent = 'Cancellation Scheduled';
+            }
+
+            renderDashboard(plan, totalMonthly);
+            renderBilling(plan, totalMonthly);
+            renderClasses();
+            renderProfile(initials);
+
+            // Re-initialize Lucide Icons for newly injected DOM nodes
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        function renderDashboard(plan, totalMonthly) {
+            const guest = isGuestMode();
+
+            // Status Banner (Only for signed-in members)
+            const banner = document.getElementById('dashboard-status-banner');
+            if (!guest && appState.membership.status === 'frozen') {
+                banner.className = 'rounded-2xl p-4 border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+                document.getElementById('banner-title').textContent = 'Membership Temporarily Paused';
+                document.getElementById('banner-desc').textContent = `Frozen for ${appState.membership.freezeMonths} month(s) starting ${appState.membership.freezeStart}. Billing reduced to £10/mo hold rate.`;
+            } else if (!guest && appState.membership.status === 'cancelled') {
+                banner.className = 'rounded-2xl p-4 border border-rose-500/30 bg-rose-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+                document.getElementById('banner-title').textContent = 'Membership Set to Cancel';
+                document.getElementById('banner-desc').textContent = `Your club access remains active until ${appState.membership.renewalDate}.`;
+            } else {
+                banner.className = 'hidden';
+            }
+
+            // Hero Membership Card
+            document.getElementById('dash-plan-name').textContent = guest ? 'Club Preview Pass' : plan.name;
+            document.getElementById('dash-member-id').textContent = guest ? 'GUEST-PREVIEW' : appState.member.id;
+            document.getElementById('dash-renewal-date').textContent = guest ? 'No Active Plan' : appState.membership.renewalDate;
+            document.getElementById('dash-monthly-total').textContent = guest ? 'From £45.00/mo' : `£${totalMonthly.toFixed(2)}/mo${appState.membership.discountApplied ? ' (50% Off)' : ''}`;
+
+            const statusLabel = document.getElementById('dash-status-label');
+            const statusInd = document.getElementById('dash-status-indicator');
+            if (guest) {
+                statusLabel.textContent = 'GUEST PREVIEW';
+                statusInd.className = 'w-2 h-2 rounded-full bg-sky-400';
+            } else if (appState.membership.status === 'active') {
+                statusLabel.textContent = 'ACTIVE MEMBERSHIP';
+                statusInd.className = 'w-2 h-2 rounded-full bg-apex-lime animate-pulse';
+            } else if (appState.membership.status === 'frozen') {
+                statusLabel.textContent = 'MEMBERSHIP FROZEN';
+                statusInd.className = 'w-2 h-2 rounded-full bg-amber-400';
+            } else {
+                statusLabel.textContent = 'ENDING SOON';
+                statusInd.className = 'w-2 h-2 rounded-full bg-rose-500';
+            }
+
+            // QR Code Mini & Guest Lock Overlay
+            const qrSvg = generateQRCodeSVG(appState.member.id + appState.membership.planId);
+            const miniQrEl = document.getElementById('mini-qr-container');
+            const guestLockEl = document.getElementById('guest-qr-lock-overlay');
+            miniQrEl.innerHTML = qrSvg;
+
+            if (guest) {
+                miniQrEl.classList.add('blur-[3px]', 'opacity-35');
+                guestLockEl.classList.remove('hidden');
+            } else {
+                miniQrEl.classList.remove('blur-[3px]', 'opacity-35');
+                guestLockEl.classList.add('hidden');
+            }
+
+            document.getElementById('modal-qr-svg').innerHTML = qrSvg;
+            document.getElementById('modal-pass-name').textContent = appState.member.name;
+            document.getElementById('modal-pass-tier').textContent = `${plan.name} • Salford Flagship`;
+            document.getElementById('modal-pass-id').textContent = appState.member.id;
+
+            // Add-ons pills
+            const pillsWrap = document.getElementById('dash-addons-pills');
+            if (guest) {
+                pillsWrap.innerHTML = `<span class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300 text-[11px]">24/7 Gym • Sauna • 60+ Weekly Classes</span>`;
+            } else if (appState.membership.addons.length === 0) {
+                pillsWrap.innerHTML = `<span class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300 text-[11px]">Standard Tier Perks</span>`;
+            } else {
+                pillsWrap.innerHTML = appState.membership.addons.map(id => {
+                    const addon = ADDONS_CATALOG.find(a => a.id === id);
+                    return addon ? `<span class="px-2.5 py-0.5 rounded-full bg-apex-lime/20 text-apex-lime text-[11px] font-semibold">${addon.name}</span>` : '';
+                }).join('');
+            }
+
+            // Stats & Guest Club Highlights
+            const guestHighlights = document.getElementById('guest-club-highlights');
+            const logVisitBtn = document.getElementById('log-visit-btn');
+            if (guest) {
+                guestHighlights.classList.remove('hidden');
+                document.getElementById('stat-workouts-count').textContent = '0';
+                document.getElementById('stat-workouts-bar').style.width = '0%';
+                document.getElementById('stat-card2-title').textContent = 'Club Capacity';
+                document.getElementById('stat-streak-count').textContent = '42% Full';
+                document.getElementById('stat-streak-sub').textContent = 'Open 24/7 • Salford Flagship';
+                logVisitBtn.textContent = 'Join Club';
+                logVisitBtn.onclick = () => openAuthGateway('register');
+            } else {
+                guestHighlights.classList.add('hidden');
+                document.getElementById('stat-workouts-count').textContent = appState.stats.workoutsThisMonth;
+                const pct = Math.min(100, Math.round((appState.stats.workoutsThisMonth / appState.stats.monthlyGoal) * 100));
+                document.getElementById('stat-workouts-bar').style.width = `${pct}%`;
+                document.getElementById('stat-card2-title').textContent = 'Weekly Streak';
+                document.getElementById('stat-streak-count').textContent = `${appState.stats.streakWeeks} Weeks`;
+                document.getElementById('stat-streak-sub').textContent = 'Personal best: 9 weeks';
+                logVisitBtn.textContent = '+ Log Visit';
+                logVisitBtn.onclick = () => simulateClubCheckIn();
+            }
+
+            // Booked Classes List on Dashboard
+            const dashClassesEl = document.getElementById('dash-booked-classes-list');
+            if (guest) {
+                dashClassesEl.innerHTML = `
+                    <div class="p-6 rounded-2xl border border-dashed border-slate-200 dark:border-apex-border text-center space-y-2.5">
+                        <p class="text-sm font-bold">Sign in to reserve studio & turf classes</p>
+                        <p class="text-xs text-slate-500 dark:text-apex-muted">Browse our full weekly timetable of HIIT, Spin, Yoga & Boxing sessions.</p>
+                        <div class="pt-1 flex items-center justify-center gap-2">
+                            <button onclick="switchView('classes')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-apex-dark text-xs font-bold">Browse Timetable</button>
+                            <button onclick="openAuthGateway('signin')" class="px-4 py-2 rounded-xl bg-apex-lime text-slate-950 text-xs font-extrabold">Sign In</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const bookedObjs = CLASS_SCHEDULE_DATA.filter(c => appState.bookedClassIds.includes(c.id));
+                if (bookedObjs.length === 0) {
+                    dashClassesEl.innerHTML = `
+                        <div class="p-6 rounded-2xl border border-dashed border-slate-200 dark:border-apex-border text-center">
+                            <p class="text-sm font-semibold text-slate-500 dark:text-apex-muted">No classes reserved yet.</p>
+                            <button onclick="switchView('classes')" class="mt-2 text-xs font-bold text-emerald-600 dark:text-apex-lime hover:underline">Explore weekly timetable →</button>
+                        </div>
+                    `;
+                } else {
+                    dashClassesEl.innerHTML = bookedObjs.map(cls => `
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-apex-dark border border-slate-200/70 dark:border-apex-border flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-apex-lime/15 text-emerald-700 dark:text-apex-lime font-extrabold text-xs flex flex-col items-center justify-center shrink-0">
+                                    <span>${cls.day}</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-sm truncate">${cls.title}</h4>
+                                    <p class="text-xs text-slate-500 dark:text-apex-muted truncate">${cls.time} • ${cls.instructor} (${cls.room})</p>
+                                </div>
+                            </div>
+                            <button onclick="toggleBookClass('${cls.id}')" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-apex-border hover:border-rose-500/40 hover:text-rose-500 text-xs font-bold shrink-0 transition">
+                                Cancel
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Recent Check-Ins
+            const checkInEl = document.getElementById('dash-checkin-history');
+            if (guest) {
+                checkInEl.innerHTML = `
+                    <div class="p-6 rounded-2xl bg-slate-50 dark:bg-apex-dark border border-slate-200/70 dark:border-apex-border text-center space-y-2">
+                        <i data-lucide="qr-code" class="w-7 h-7 mx-auto text-slate-400"></i>
+                        <p class="text-xs font-bold">No Turnstile History in Guest Mode</p>
+                        <p class="text-[11px] text-slate-500 dark:text-apex-muted">Your club visits and workout streak automatically log here once signed in.</p>
+                    </div>
+                `;
+            } else {
+                checkInEl.innerHTML = appState.checkIns.map(item => `
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-apex-dark border border-slate-100 dark:border-apex-border">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 dark:bg-apex-lime/15 text-emerald-600 dark:text-apex-lime flex items-center justify-center">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold">${item.zone}</p>
+                                <p class="text-[11px] text-slate-500 dark:text-apex-muted">${item.date}</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${item.type}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderBilling(plan, totalMonthly) {
+            const guest = isGuestMode();
+
+            document.getElementById('billing-current-plan-title').textContent = guest ? 'No Active Membership (Guest)' : plan.name;
+            document.getElementById('billing-current-plan-desc').textContent = guest
+                ? 'Compare our flexible monthly tiers below and join with £0 joining fee.'
+                : plan.description;
+            document.getElementById('billing-total-price').textContent = guest ? '£0.00' : `£${totalMonthly.toFixed(2)}`;
+            document.getElementById('billing-next-date').textContent = guest ? '—' : appState.membership.renewalDate;
+
+            // Payment card display
+            document.getElementById('card-brand-label').textContent = guest ? 'NO CARD' : appState.payment.brand;
+            document.getElementById('card-number-display').textContent = guest ? '•••• •••• •••• ••••' : `•••• •••• •••• ${appState.payment.last4}`;
+            document.getElementById('card-holder-display').textContent = guest ? 'GUEST VISITOR' : appState.payment.holder.toUpperCase();
+            document.getElementById('card-expiry-display').textContent = guest ? 'SIGN IN' : `EXP ${appState.payment.expiry}`;
+
+            // Render Tiers Grid
+            const tiersGrid = document.getElementById('tiers-grid');
+            tiersGrid.innerHTML = PLANS.map(tier => {
+                const isCurrent = !guest && tier.id === appState.membership.planId;
+                const ctaLabel = guest
+                    ? `Select Plan & Join`
+                    : (isCurrent ? 'Active Tier' : (tier.price > plan.price ? `Upgrade to ${tier.name}` : `Switch to ${tier.name}`));
+                const ctaAction = guest
+                    ? `openAuthGateway('register', '${tier.id}')`
+                    : `openPlanChangeModal('${tier.id}')`;
+
+                return `
+                    <div class="rounded-3xl p-6 border transition flex flex-col justify-between ${isCurrent ? 'bg-slate-900 dark:bg-[#171c26] text-white border-apex-lime ring-2 ring-apex-lime/40 shadow-lg' : 'bg-white dark:bg-apex-card border-slate-200 dark:border-apex-border'}">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase tracking-wider ${isCurrent ? 'text-apex-lime' : 'text-slate-400'}">${tier.badge}</span>
+                                ${isCurrent ? '<span class="px-2.5 py-0.5 rounded-full bg-apex-lime text-slate-950 text-[10px] font-extrabold uppercase">Current Plan</span>' : ''}
+                            </div>
+                            <h4 class="text-xl font-extrabold mt-2">${tier.name}</h4>
+                            <div class="mt-3 flex items-baseline gap-1">
+                                <span class="text-3xl font-extrabold">£${tier.price}</span>
+                                <span class="text-xs ${isCurrent ? 'text-slate-400' : 'text-slate-500 dark:text-apex-muted'}">/month</span>
+                            </div>
+                            <p class="text-xs mt-2 ${isCurrent ? 'text-slate-300' : 'text-slate-500 dark:text-apex-muted'}">${tier.description}</p>
+                            
+                            <ul class="mt-5 space-y-2.5 text-xs">
+                                ${tier.features.map(f => `
+                                    <li class="flex items-center gap-2">
+                                        <i data-lucide="check" class="w-4 h-4 shrink-0 ${isCurrent ? 'text-apex-lime' : 'text-emerald-500'}"></i>
+                                        <span>${f}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <button onclick="${ctaAction}" ${isCurrent ? 'disabled' : ''} class="mt-6 w-full py-2.5 px-4 rounded-xl text-xs font-extrabold transition ${isCurrent ? 'bg-white/10 text-slate-400 cursor-default' : 'bg-apex-lime hover:bg-apex-limeHover text-slate-950 shadow-sm'}">
+                            ${ctaLabel}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Add-Ons Grid
+            const addonsGrid = document.getElementById('addons-grid');
+            addonsGrid.innerHTML = ADDONS_CATALOG.map(addon => {
+                const isActive = !guest && appState.membership.addons.includes(addon.id);
+                return `
+                    <div class="rounded-2xl p-5 bg-white dark:bg-apex-card border ${isActive ? 'border-emerald-500 dark:border-apex-lime' : 'border-slate-200 dark:border-apex-border'} flex flex-col justify-between transition">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <div class="w-9 h-9 rounded-xl ${isActive ? 'bg-apex-lime text-slate-950' : 'bg-slate-100 dark:bg-apex-dark text-slate-600 dark:text-slate-300'} flex items-center justify-center">
+                                    <i data-lucide="${addon.icon}" class="w-4 h-4"></i>
+                                </div>
+                                <span class="font-extrabold text-sm">+£${addon.price}<span class="text-xs font-normal text-slate-400">/mo</span></span>
+                            </div>
+                            <h4 class="font-bold text-sm mt-3">${addon.name}</h4>
+                            <p class="text-xs text-slate-500 dark:text-apex-muted mt-1">${addon.desc}</p>
+                        </div>
+                        <button onclick="toggleAddon('${addon.id}')" class="mt-4 w-full py-2 rounded-xl text-xs font-bold transition ${isActive ? 'bg-emerald-500/15 dark:bg-apex-lime/20 text-emerald-700 dark:text-apex-lime' : 'bg-slate-100 dark:bg-apex-dark hover:bg-slate-200 dark:hover:bg-slate-800'}">
+                            ${guest ? 'Sign In to Add' : (isActive ? '✓ Added to Plan (Remove)' : '+ Add to Membership')}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Billing History Table
+            const tbody = document.getElementById('billing-history-tbody');
+            if (guest) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 px-6 text-center text-xs text-slate-500 dark:text-apex-muted">
+                            Sign in to your member account to view and download billing receipts.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = appState.invoices.map(inv => `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-apex-dark/40 transition">
+                        <td class="py-3.5 px-6 font-mono text-xs font-bold">${inv.id}</td>
+                        <td class="py-3.5 px-6 text-xs text-slate-500 dark:text-apex-muted">${inv.date}</td>
+                        <td class="py-3.5 px-6 text-xs font-semibold">${inv.desc}</td>
+                        <td class="py-3.5 px-6 text-xs font-extrabold">£${inv.amount.toFixed(2)}</td>
+                        <td class="py-3.5 px-6">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-apex-lime">${inv.status}</span>
+                        </td>
+                        <td class="py-3.5 px-6 text-right">
+                            <button onclick="openReceiptModal('${inv.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-apex-border hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold transition">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Receipt
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function renderClasses() {
+            const guest = isGuestMode();
+            const days = ['All', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const categories = ['All', 'HIIT', 'Yoga', 'Spin', 'Strength', 'Boxing'];
+
+            // Day Filter Pills
+            document.getElementById('day-filter-pills').innerHTML = days.map(d => {
+                const active = appState.classFilters.day === d;
+                return `<button onclick="setClassFilter('day', '${d}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${active ? 'bg-apex-lime text-slate-950' : 'bg-slate-100 dark:bg-apex-dark text-slate-600 dark:text-apex-muted hover:text-slate-900 dark:hover:text-white'}">${d}</button>`;
+            }).join('');
+
+            // Category Filter Pills
+            document.getElementById('category-filter-pills').innerHTML = categories.map(cat => {
+                const active = appState.classFilters.category === cat;
+                return `<button onclick="setClassFilter('category', '${cat}')" class="px-3 py-1 rounded-lg text-xs font-semibold shrink-0 transition ${active ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950' : 'text-slate-500 dark:text-apex-muted hover:bg-slate-100 dark:hover:bg-apex-dark'}">${cat}</button>`;
+            }).join('');
+
+            // My Booked Toggle State
+            const myBtn = document.getElementById('toggle-my-classes-btn');
+            document.getElementById('filter-booked-count').textContent = guest ? '0' : appState.bookedClassIds.length;
+            if (!guest && appState.classFilters.myBookedOnly) {
+                myBtn.className = 'px-4 py-2 rounded-xl bg-apex-lime text-slate-950 text-xs font-extrabold flex items-center gap-2 shrink-0 transition';
+            } else {
+                myBtn.className = 'px-4 py-2 rounded-xl border border-slate-200 dark:border-apex-border text-xs font-bold flex items-center gap-2 shrink-0 hover:bg-slate-50 dark:hover:bg-apex-dark transition';
+            }
+
+            // Filter Classes
+            const filtered = CLASS_SCHEDULE_DATA.filter(cls => {
+                if (appState.classFilters.day !== 'All' && cls.day !== appState.classFilters.day) return false;
+                if (appState.classFilters.category !== 'All' && cls.category !== appState.classFilters.category) return false;
+                if (!guest && appState.classFilters.myBookedOnly && !appState.bookedClassIds.includes(cls.id)) return false;
+                return true;
+            });
+
+            const grid = document.getElementById('classes-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full rounded-3xl bg-white dark:bg-apex-card p-10 border border-slate-200 dark:border-apex-border text-center">
+                        <p class="font-bold text-base">No classes match your current filters</p>
+                        <p class="text-xs text-slate-500 dark:text-apex-muted mt-1">Try switching the day or clearing the category filter.</p>
+                        <button onclick="resetClassFilters()" class="mt-4 px-4 py-2 rounded-xl bg-apex-lime text-slate-950 text-xs font-extrabold">Show All Classes</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(cls => {
+                const isBooked = !guest && appState.bookedClassIds.includes(cls.id);
+                const originallyBooked = DEFAULT_STATE.bookedClassIds.includes(cls.id);
+                let liveSpots = cls.spotsLeft;
+                if (!guest) {
+                    if (isBooked && !originallyBooked) liveSpots = Math.max(0, liveSpots - 1);
+                    if (!isBooked && originallyBooked) liveSpots = liveSpots + 1;
+                }
+
+                const isFull = liveSpots === 0 && !isBooked;
+                const btnText = guest
+                    ? (isFull ? 'Waitlist Full' : 'Sign In to Book')
+                    : (isBooked ? 'Cancel Spot' : (isFull ? 'Waitlist Full' : 'Book Spot'));
+
+                return `
+                    <div class="rounded-3xl bg-white dark:bg-apex-card p-5 border ${isBooked ? 'border-emerald-500 dark:border-apex-lime' : 'border-slate-200 dark:border-apex-border'} flex flex-col justify-between transition hover:shadow-md">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-apex-dark text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-apex-lime">${cls.category}</span>
+                                <span class="text-xs font-bold text-slate-500 dark:text-apex-muted">${cls.day} • ${cls.time}</span>
+                            </div>
+                            <h4 class="text-lg font-extrabold mt-3">${cls.title}</h4>
+                            <div class="mt-2 space-y-1 text-xs text-slate-500 dark:text-apex-muted">
+                                <p class="flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5"></i> Coach ${cls.instructor}</p>
+                                <p class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${cls.room} • ${cls.duration}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-apex-border flex items-center justify-between gap-3">
+                            <div>
+                                <span class="text-xs font-extrabold ${isFull ? 'text-rose-500' : (liveSpots <= 3 ? 'text-amber-500' : 'text-emerald-600 dark:text-apex-lime')}">
+                                    ${isFull ? 'Class Full' : `${liveSpots} of ${cls.capacity} spots left`}
+                                </span>
+                            </div>
+                            <button onclick="toggleBookClass('${cls.id}')" ${isFull ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-extrabold transition ${isBooked ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25' : (isFull ? 'bg-slate-100 dark:bg-apex-dark text-slate-400 cursor-not-allowed' : 'bg-apex-lime hover:bg-apex-limeHover text-slate-950 shadow-xs')}">
+                                ${btnText}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderProfile(initials) {
+            const guest = isGuestMode();
+            const guestCard = document.getElementById('guest-profile-card');
+            const memberGrid = document.getElementById('member-profile-grid');
+
+            if (guest) {
+                guestCard.classList.remove('hidden');
+                memberGrid.classList.add('hidden');
+                return;
+            } else {
+                guestCard.classList.add('hidden');
+                memberGrid.classList.remove('hidden');
+            }
+
+            document.getElementById('profile-avatar-large').textContent = initials;
+            document.getElementById('prof-name').value = appState.member.name;
+            document.getElementById('prof-email').value = appState.member.email;
+            document.getElementById('prof-phone').value = appState.member.phone;
+            document.getElementById('prof-goal').value = appState.member.goal;
+            document.getElementById('prof-emerg-name').value = appState.member.emergencyName;
+            document.getElementById('prof-emerg-phone').value = appState.member.emergencyPhone;
+
+            const freezeDateInput = document.getElementById('freeze-start-date');
+            if (!freezeDateInput.value) {
+                freezeDateInput.value = '2026-12-10';
+            }
+
+            const freezeBox = document.getElementById('freeze-active-box');
+            const freezeForm = document.getElementById('freeze-form');
+            if (appState.membership.status === 'frozen') {
+                freezeBox.classList.remove('hidden');
+                freezeForm.classList.add('hidden');
+                document.getElementById('freeze-details-text').textContent = `Scheduled for ${appState.membership.freezeMonths} month(s) starting ${appState.membership.freezeStart}.`;
+            } else {
+                freezeBox.classList.add('hidden');
+                freezeForm.classList.remove('hidden');
+            }
+        }
+
+        // --- 7. INTERACTIVE ACTIONS ---
+
+        // Class Booking & Filtering
+        function setClassFilter(type, value) {
+            appState.classFilters[type] = value;
+            saveState();
+        }
+
+        function toggleMyClassesOnly() {
+            if (isGuestMode()) {
+                openAuthGateway('signin');
+                return;
+            }
+            appState.classFilters.myBookedOnly = !appState.classFilters.myBookedOnly;
+            saveState();
+        }
+
+        function resetClassFilters() {
+            appState.classFilters = { day: 'All', category: 'All', myBookedOnly: false };
+            saveState();
+        }
+
+        function toggleBookClass(classId) {
+            if (isGuestMode()) {
+                openAuthGateway('signin');
+                return;
+            }
+            if (appState.membership.status === 'frozen') {
+                showToast('Reactivate your frozen membership before booking classes.', 'warning');
+                return;
+            }
+            const cls = CLASS_SCHEDULE_DATA.find(c => c.id === classId);
+            const idx = appState.bookedClassIds.indexOf(classId);
+            if (idx > -1) {
+                appState.bookedClassIds.splice(idx, 1);
+                showToast(`Cancelled reservation for ${cls.title}.`, 'info');
+            } else {
+                appState.bookedClassIds.push(classId);
+                showToast(`Spot reserved for ${cls.title} (${cls.day} ${cls.time})!`, 'success');
+            }
+            saveState();
+        }
+// ... existing code ...
+        function toggleAddon(addonId) {
+            if (isGuestMode()) {
+                openAuthGateway('register');
+                return;
+            }
+            const addon = ADDONS_CATALOG.find(a => a.id === addonId);
+            const idx = appState.membership.addons.indexOf(addonId);
+            if (idx > -1) {
+                appState.membership.addons.splice(idx, 1);
+                showToast(`Removed ${addon.name} from your plan.`, 'info');
+            } else {
+                appState.membership.addons.push(addonId);
+                showToast(`Added ${addon.name} (+£${addon.price}/mo).`, 'success');
+            }
+            saveState();
+        }
+
+        // Payment & Receipts
+        function openPaymentModal() {
+            if (isGuestMode()) {
+                openAuthGateway('signin');
+                return;
+            }
+            document.getElementById('input-card-holder').value = appState.payment.holder;
+            document.getElementById('input-card-number').value = '';
+            document.getElementById('input-card-expiry').value = appState.payment.expiry;
+            openModal('payment-modal');
+        }
+// ... existing code ...
