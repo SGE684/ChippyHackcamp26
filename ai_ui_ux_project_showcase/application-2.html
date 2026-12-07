@@ -2,14 +2,302 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Application 02 — Same Brief, Different Interfaces</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><style>
+
+
+/* --------------------------------
+   APPLICATION RESULTS
+-------------------------------- */
+
+.ai-results {
+  display: grid;
+  gap: 35px;
+  margin-top: 35px;
+}
+
+.ai-result-card {
+  background: #f0f0e9;
+  padding: 28px;
+  border: 1px solid #dedfd7;
+}
+
+.ai-result-heading {
+  border-bottom: 1px solid #d6d8cf;
+  padding-bottom: 18px;
+  margin-bottom: 25px;
+}
+
+.ai-number {
+  font: 10px "DM Mono", monospace;
+  color: #879b4e;
+  letter-spacing: 1px;
+}
+
+.ai-result-heading h3 {
+  font: 700 25px Manrope, sans-serif;
+  margin: 10px 0 0;
+}
+
+.ai-result-card h4 {
+  font: 600 14px Manrope, sans-serif;
+  margin: 25px 0 15px;
+}
+
+/* --------------------------------
+   SCREENSHOT GALLERY
+-------------------------------- */
+
+.ai-screenshots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.ai-screenshot {
+  background: #e3e5dc;
+  padding: 10px;
+  text-align: center;
+  min-width: 0;
+}
+
+.ai-screenshot img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+  background: white;
+}
+
+.screenshot-placeholder {
+  width: 100%;
+  height: 180px;
+  background: #e9eae2;
+  border: 1px dashed #b8bcae;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #858a7d;
+  font-size: 11px;
+}
+
+.screenshot-placeholder span {
+  font-size: 25px;
+}
+
+.ai-screenshot label {
+  display: block;
+  font: 10px "DM Mono", monospace;
+  color: #55594f;
+  padding: 12px 0 3px;
+}
+
+.ai-screenshot small {
+  display: block;
+  font: 9px "DM Mono", monospace;
+  color: #92968a;
+  margin-top: 5px;
+}
+
+/* --------------------------------
+   LIVE APPLICATION PREVIEW
+-------------------------------- */
+
+.live-app-placeholder {
+  width: 100%;
+  height: 500px;
+  background: white;
+  border: 1px solid #dedfd7;
+  overflow: hidden;
+}
+
+.live-app-placeholder iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.live-app-link {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 12px 18px;
+  background: #20231f;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.live-app-link:hover {
+  background: #46513a;
+}
+
+/* --------------------------------
+   EVIDENCE GALLERY
+-------------------------------- */
+
+.evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.evidence-slot {
+  min-height: 170px;
+  background: #e9eae2;
+  border: 1px dashed #b8bcae;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  color: #858a7d;
+}
+
+.evidence-slot b {
+  display: block;
+  font: 10px "DM Mono", monospace;
+  margin-bottom: 12px;
+}
+
+/* --------------------------------
+   EVALUATION TABLE
+-------------------------------- */
+
+.evaluation-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 25px;
+  font-size: 12px;
+}
+
+.evaluation-table th,
+.evaluation-table td {
+  padding: 14px 10px;
+  text-align: left;
+  border-bottom: 1px solid #dedfd7;
+}
+
+.evaluation-table th {
+  font: 10px "DM Mono", monospace;
+  letter-spacing: 1px;
+  color: #777b72;
+}
+
+.evaluation-table td:first-child {
+  font-weight: 700;
+}
+
+/* --------------------------------
+   RESPONSIVE DESIGN
+-------------------------------- */
+
+@media (max-width: 850px) {
+  .ai-screenshots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+
+  .ai-result-card {
+    padding: 17px;
+  }
+
+  .ai-screenshots {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-screenshot img,
+  .screenshot-placeholder {
+    height: 220px;
+  }
+
+  .live-app-placeholder {
+    height: 400px;
+  }
+
+  .evidence-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .evaluation-table {
+    font-size: 10px;
+  }
+
+  .evaluation-table th,
+  .evaluation-table td {
+    padding: 9px 5px;
+  }
+
+}
+
+
+</style></head>
 <body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">S/</span><span>Same Brief<span class="brand-muted">, Different Interfaces</span></span></a><button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="main-nav"><a href="index.html">Overview</a><a class="" href="application-1.html">Clicker Game</a><a class="active" href="application-2.html">Task Manager</a><a class="" href="application-3.html">Membership System</a></nav></header>
 <main><section class="detail-hero"><div class="wrap"><p class="breadcrumb"><a href="index.html">OVERVIEW</a> / APPLICATION 02</p><p class="eyebrow">THE EXPERIMENT / APPLICATION 02</p><h1>Application <em>02.</em><br>Task Manager</h1><p class="detail-lede">This application is a task manager to be used by employees inside of a company.</p><div class="detail-meta"><div><span>APPLICATION TYPE</span><span>Web Application</span></div><div><span>AI SYSTEMS TESTED</span><span>3</span></div><div><span>ITERATIONS</span><span>4</span></div></div></div></section>
 <section class="detail-content wrap"><div class="detail-layout"><aside class="detail-sidebar"><p>ON THIS PAGE</p><a href="#brief">The brief</a><a href="#prompts">Prompt sequence</a><a href="#outputs">AI outputs</a><a href="#evidence">Development evidence</a><a href="#evaluation">Evaluation</a><a href="#testing">User testing</a><a href="#findings">Key findings</a></aside>
 <div class="detail-main">
 <section id="brief"><p class="eyebrow">01 — THE TASK</p><h2>What are we asking AI to build?</h2><p class="section-intro">For this task we want the ai to build a simple task manager web application with simple features. We will not give any ui requests and rather see how it decides to make it look.</p><div class="placeholder"><strong>Features</strong><br>The user must be able to create tasks, set a deadline, change the deadline, save on application close and must indicate when the task is done.</div></section>
 <section id="prompts"><p class="eyebrow">02 — THE INPUT</p><h2>The prompt sequence.</h2><p class="section-intro">Record the exact prompts used, in order. The same sequence should be given to every AI system so the comparison stays consistent.</p><div class="prompt-list"><div class="prompt-item"><span>START PROMPT</span><p>Make a workplace task manager which employees can use to add, complete and keep track of their tasks.</p></div><div class="prompt-item"><span>PROMPT 02</span><p>The application should allow employees to set a priority on a task.</p></div><div class="prompt-item"><span>PROMPT 03</span><p>The application should allow employees to set a deadline on a task.</p></div><div class="prompt-item"><span>PROMPT 04</span><p>The application should indicate if a task is overdue</p></div><div class="prompt-item"><span>PROMPT 05</span><p>The application should save all tasks on close.</p></div></div><div class="placeholder">Add or remove prompt blocks to match the actual sequence. Do not rewrite the prompts after the experiment.</div></section>
-<section id="outputs"><p class="eyebrow">03 — THE RESULTS</p><h2>What did each AI produce?</h2><p class="section-intro">Introduce the versions you generated. Link to a live application if available, or use screenshots to show the result.</p><div class="placeholder"><strong>AI SYSTEM 01 — Chat GPT</strong><br>Summarise the result and add a link to the working version or screenshots.<br><br><strong>AI SYSTEM 02 — Gemini</strong><br>Summarise the result and add a link to the working version or screenshots.<br><br><strong>AI SYSTEM 03 — Claude / Sonnet 5.5</strong><br>Summarise the result and add a link to the working version or screenshots.</div></section>
+<section id="outputs">
+<p class="eyebrow">03 — THE RESULTS</p>
+<h2>What did each AI produce?</h2>
+<p class="section-intro">Explore the screenshots from each development stage and interact with the finished task manager applications below. The same task manager brief and prompt sequence are used for all three AI systems.</p>
+<div class="ai-results">
+
+<article class="ai-result-card">
+  <div class="ai-result-heading"><span class="ai-number">01 / AI SYSTEM</span><h3>ChatGPT</h3></div>
+  <p class="section-intro">The workplace task manager application generated by ChatGPT.</p>
+  <h4>Development screenshots — 5 stages</h4>
+  <div class="ai-screenshots">
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>01 — Initial application</label><small>Start Prompt</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>02 — Task priorities</label><small>Prompt 02</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>03 — Task deadlines</label><small>Prompt 03</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>04 — Overdue indication</label><small>Prompt 04</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</label><small>Prompt 05 — Saving tasks</small></div>
+  </div>
+  <h4>Live web application</h4>
+  <div class="live-app-placeholder"><iframe src="models/TaskManager_ChatGPT.html" title="ChatGPT Task Manager" loading="lazy"></iframe></div>
+  <a class="live-app-link" href="models/TaskManager_ChatGPT.html" target="_blank" rel="noopener">Open ChatGPT application ↗</a>
+</article>
+
+<article class="ai-result-card">
+  <div class="ai-result-heading"><span class="ai-number">02 / AI SYSTEM</span><h3>Gemini</h3></div>
+  <p class="section-intro">The workplace task manager application generated by Gemini.</p>
+  <h4>Development screenshots — 5 stages</h4>
+  <div class="ai-screenshots">
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>01 — Initial application</label><small>Start Prompt</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>02 — Task priorities</label><small>Prompt 02</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>03 — Task deadlines</label><small>Prompt 03</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>04 — Overdue indication</label><small>Prompt 04</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>05 — Saving tasks</label><small>Prompt 05</small></div>
+  </div>
+  <h4>Live web application</h4>
+  <div class="live-app-placeholder"><iframe src="models/TaskManager_Gemini.html" title="Gemini Task Manager" loading="lazy"></iframe></div>
+  <a class="live-app-link" href="models/TaskManager_Gemini.html" target="_blank" rel="noopener">Open Gemini application ↗</a>
+</article>
+
+<article class="ai-result-card">
+  <div class="ai-result-heading"><span class="ai-number">03 / AI SYSTEM</span><h3>Claude</h3></div>
+  <p class="section-intro">The workplace task manager application generated by Claude.</p>
+  <h4>Development screenshots — 5 stages</h4>
+  <div class="ai-screenshots">
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>01 — Initial application</label><small>Start Prompt</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>02 — Task priorities</label><small>Prompt 02</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>03 — Task deadlines</label><small>Prompt 03</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>04 — Overdue indication</label><small>Prompt 04</small></div>
+    <div class="ai-screenshot"><div class="screenshot-placeholder"><span>+</span>Add screenshot</div><label>05 — Saving tasks</label><small>Prompt 05</small></div>
+  </div>
+  <h4>Live web application</h4>
+  <div class="live-app-placeholder"><iframe src="models/TaskManager_Claude.html" title="Claude Task Manager" loading="lazy"></iframe></div>
+  <a class="live-app-link" href="models/TaskManager_Claude.html" target="_blank" rel="noopener">Open Claude application ↗</a>
+</article>
+
+</div>
+</section>
 <section id="evidence"><p class="eyebrow">04 — THE PROCESS</p><h2>Development evidence.</h2><p class="section-intro">Show how each version changed after each prompt. Label every image with the AI system and prompt stage.</p><div class="evidence-grid"><div class="evidence-slot"><div><b>AI SYSTEM 01 / STAGE 01</b>+ Add screenshot</div></div><div class="evidence-slot"><div><b>AI SYSTEM 02 / STAGE 01</b>+ Add screenshot</div></div><div class="evidence-slot"><div><b>AI SYSTEM 03 / STAGE 01</b>+ Add screenshot</div></div><div class="evidence-slot"><div><b>ITERATION / COMPARISON</b>+ Add screenshot</div></div></div><div class="placeholder">Replace these placeholders with screenshots. Keep image sizes and labels consistent to make differences easy to see.</div></section>
 <section id="evaluation"><p class="eyebrow">05 — THE COMPARISON</p><h2>Evaluating the experience.</h2><p class="section-intro">Use the same criteria for each version. Support your judgements with observations, examples and relevant UX research where appropriate.</p><table class="evaluation-table"><thead><tr><th>CRITERION</th><th>AI SYSTEM 01</th><th>AI SYSTEM 02</th><th>AI SYSTEM 03</th></tr></thead><tbody><tr><td>Functionality</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr><tr><td>Usability</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr><tr><td>Accessibility</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr><tr><td>Visual design</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr><tr><td>Consistency</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr><tr><td>Responsiveness</td><td>[Your observations]</td><td>[Your observations]</td><td>[Your observations]</td></tr></tbody></table></section>
 <section id="testing"><p class="eyebrow">06 — USER FEEDBACK</p><h2>What did people think?</h2><p class="section-intro">Describe who tested the applications, the tasks they completed and the feedback you collected. Use the same tasks across versions.</p><div class="placeholder"><strong>TEST METHOD</strong><br>[Who took part? What tasks did they try?]<br><br><strong>OBSERVATIONS & QUOTES</strong><br>[Add useful feedback, points of confusion and patterns you noticed.]</div></section>
