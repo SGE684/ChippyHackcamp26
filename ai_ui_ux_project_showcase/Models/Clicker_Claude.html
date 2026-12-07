@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bullseye Bureau (Copy)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a paper target sheet pinned beside a stencilled supply ledger. Single light theme, committed. */
+:root{--paper:#e6ebee;--sheet:#f8fafb;--ink:#14202a;--muted:#55646f;--red:#d3302a;--gold:#e4a514;--line:#c2ccd3;--display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:32px 32px;background-position:-1px -1px;min-height:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:900;font-size:clamp(34px,6vw,56px);line-height:.9;letter-spacing:.02em;text-transform:uppercase;margin:0}
+.brand span{color:var(--red)}
+.tag{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
+</style>
+<header class="top">
+  <h1 class="brand">Bullseye <span>Bureau</span></h1>
+  <p class="tag">Range 07 &middot; Open to the public &middot; Cash only</p>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;border:2px solid var(--ink);background:var(--sheet)}
+.cell{padding:12px 16px;border-left:2px solid var(--ink);min-width:0}
+.cell:first-child{border-left:0}
+.cell h2{margin:0 0 2px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.cell p{margin:0;font-family:var(--mono);font-weight:600;font-size:20px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cell.big p{font-family:var(--display);font-weight:900;font-size:clamp(36px,6vw,56px);line-height:1}
+.cell.big p i{font-style:normal;color:var(--red);margin-right:4px}
+@media (max-width:720px){.board{grid-template-columns:1fr 1fr}.cell.big{grid-column:1/-1;border-bottom:2px solid var(--ink)}.cell:nth-child(2){border-left:0}}
+</style>
+<section class="board" aria-label="Scoreboard">
+  <div class="cell big"><h2>Credits</h2><p aria-live="off"><i>&cent;</i><span id="credits">0</span></p></div>
+  <div class="cell"><h2>Per second</h2><p id="cps">0</p></div>
+  <div class="cell"><h2>Per shot</h2><p id="pershot">1</p></div>
+  <div class="cell"><h2>Income bonus</h2><p id="bonus">&times;1.00</p></div>
+</section>
+
+<style>
+.deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);gap:16px;align-items:start}
+@media (max-width:900px){.deck{grid-template-columns:minmax(0,1fr)}}
+.range{display:grid;gap:10px}
+.stage{position:relative;overflow:hidden;min-height:clamp(340px,72vw,540px);background:var(--sheet);border:2px solid var(--ink);padding:clamp(14px,4vw,36px);display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.stage::before,.stage::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--ink);pointer-events:none}
+.stage::before{top:8px;left:8px;border-right:0;border-bottom:0}
+.stage::after{bottom:8px;right:8px;border-left:0;border-top:0}
+.lane{position:absolute;top:10px;right:14px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#mover{width:min(100%,460px);will-change:transform}
+#target{width:100%;height:auto;display:block;cursor:crosshair;border-radius:50%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#target text{font-family:var(--mono);font-weight:600;font-size:7px;text-anchor:middle;pointer-events:none}
+.hole{fill:#0a1117;stroke:#f8fafb;stroke-width:.7;pointer-events:none}
+.hole.crew{fill:#3a4854;stroke-width:.4}
+#floats{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.float{position:absolute;transform:translate(-50%,-100%);font-family:var(--display);font-weight:900;font-size:26px;line-height:1;white-space:nowrap;color:var(--ink);text-shadow:0 0 3px var(--sheet),0 0 3px var(--sheet),0 0 3px var(--sheet);animation:rise .9s ease-out forwards}
+.float small{display:block;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.float.bull{color:var(--red);font-size:34px}
+.float.crit{color:#a56d00}
+@keyframes rise{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-64px}}
+#gold{position:absolute;width:72px;height:72px;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle at 50% 50%,var(--red) 0 22%,var(--gold) 23% 48%,#fff 49% 60%,var(--gold) 61%);font-family:var(--display);font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;display:grid;place-items:center;padding:0;animation:pulse 1s ease-in-out infinite;z-index:3}
+#gold[hidden]{display:none}
+#gold span{background:var(--ink);color:#fff;padding:0 4px;transform:translateY(34px)}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.hint{margin:0;font-size:14px;color:var(--muted)}
+.hint b{font-family:var(--mono);color:var(--ink);font-weight:600}
+</style>
+<main class="deck">
+  <section class="range" aria-label="Shooting range">
+    <div class="stage" id="stage">
+      <span class="lane">Lane 07 &middot; Paper target</span>
+      <div id="mover"><svg id="target" viewBox="-100 -100 200 200" role="button" tabindex="0" aria-label="Target. Click or press Enter to shoot.">
+        <circle r="100" fill="#fbfcfc" stroke="#14202a" stroke-width="1.6"/>
+        <circle r="71" fill="none" stroke="#14202a" stroke-width=".8"/>
+        <circle r="42" fill="#14202a"/>
+        <circle r="28" fill="none" stroke="#f8fafb" stroke-width=".6"/>
+        <line x1="-100" y1="0" x2="100" y2="0" stroke="#14202a" stroke-opacity=".35" stroke-width=".5"/>
+        <line x1="0" y1="-100" x2="0" y2="100" stroke="#14202a" stroke-opacity=".35" stroke-width=".5"/>
+        <circle id="bull" r="14" fill="#d3302a" stroke="#f8fafb" stroke-width="1"/>
+        <circle r="1.6" fill="#f8fafb"/>
+        <text x="0" y="-84" fill="#14202a">&times;1</text>
+        <text x="0" y="-31" fill="#f8fafb">&times;2</text>
+        <g id="holes"></g>
+      </svg></div>
+      <div id="floats"></div>
+      <button id="gold" type="button" hidden aria-label="Bonus target. Click for a big payout."><span>Bonus</span></button>
+    </div>
+    <p class="hint">Click the target. The closer to the centre, the more it pays: outer <b>&times;1</b>, inner <b>&times;2</b>, bullseye <b>&times;5</b>. Watch for a bonus target. Keyboard: focus the target and press Enter.</p>
+    <section class="tier" aria-label="Range tier">
+      <div class="trow"><h2>Range tier</h2><strong id="tier-name"></strong></div>
+      <div class="bar"><i id="tier-bar"></i></div>
+      <p id="tier-note"></p>
+    </section>
+    <section class="goals" aria-label="Goals">
+      <h2>Current goals</h2>
+      <ol id="goals"></ol>
+      <p class="gfoot" id="goals-foot"></p>
+    </section>
+  </section>
+
+  <style>
+  .tier{border:2px solid var(--ink);background:var(--sheet);padding:12px 14px}
+  .tier .trow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+  .tier h2{margin:0;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .tier strong{font-family:var(--display);font-weight:900;font-size:22px;letter-spacing:.03em;text-transform:uppercase}
+  .tier p{margin:8px 0 0;font-size:13px;color:var(--muted)}
+  .goals{border:2px solid var(--ink);background:var(--sheet);padding:12px 14px}
+  .goals h2{margin:0 0 6px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .goals ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .goal h3{margin:0;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .goal h3 span{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted);text-transform:none;align-self:center}
+  .goal p{margin:1px 0 5px;font-size:13px;color:var(--muted)}
+  .bar{height:12px;border:2px solid var(--ink);background:#fff}
+  .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s}
+  .gfoot{margin:10px 0 0;font-size:13px;color:var(--muted)}
+  </style>
+
+  <style>
+  .shop{border:2px solid var(--ink);background:var(--sheet);min-width:0}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:2px solid var(--ink)}
+  .tabs button{background:transparent;border:0;border-left:2px solid var(--ink);padding:10px 4px;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+  .tabs button:first-child{border-left:0}
+  .tabs button[aria-selected="true"]{background:var(--ink);color:var(--sheet)}
+  .tabs button:not([aria-selected="true"]):hover{background:#e3e9ed}
+  .pane{padding:4px 14px 14px;max-height:640px;overflow-y:auto}
+  .pane[hidden]{display:none}
+  .pane h3.sec{margin:14px 0 4px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .list{list-style:none;margin:0;padding:0}
+  .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:0}
+  .item h4{margin:0;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
+  .item h4 .lvl{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:6px}
+  .item p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .item p.eff{font-family:var(--mono);font-size:12px;color:var(--ink)}
+  .buy{min-width:104px;padding:8px 10px;border:2px solid var(--ink);background:var(--sheet);font-family:var(--mono);font-weight:600;font-size:14px;text-align:center}
+  .buy small{display:block;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .buy:not(:disabled){background:var(--ink);color:var(--sheet)}
+  .buy:not(:disabled) small{color:#aeb9c2}
+  .buy:not(:disabled):hover{background:var(--red);border-color:var(--red)}
+  .buy:disabled{cursor:not-allowed;opacity:.55}
+  .bulk{display:flex;gap:6px;margin:12px 0 4px;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .bulk button{border:2px solid var(--ink);background:transparent;padding:3px 10px;font-family:var(--mono);font-weight:600;font-size:13px}
+  .bulk button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+  .empty{font-size:13px;color:var(--muted);margin:8px 0}
+  .card{border:2px solid var(--ink);padding:12px;margin:12px 0;background:#fff}
+  .card h3{margin:0 0 4px;font-family:var(--display);font-weight:900;font-size:24px;text-transform:uppercase;letter-spacing:.03em}
+  .card p{margin:4px 0;font-size:14px}
+  .card .big{font-family:var(--mono);font-weight:600;font-size:15px}
+  .btn{margin-top:8px;border:2px solid var(--ink);background:var(--ink);color:var(--sheet);padding:9px 14px;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+  .btn:hover:not(:disabled){background:var(--red);border-color:var(--red)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover:not(:disabled){color:#fff}
+  dl.stats{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0;font-size:14px}
+  dl.stats dt{color:var(--muted)}
+  dl.stats dd{margin:0;font-family:var(--mono);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+  label.opt{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0 4px}
+  label.opt input{width:18px;height:18px;accent-color:var(--red)}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:12px}
+  .badge{border:2px solid var(--line);padding:8px;min-height:92px;color:#8d9aa4}
+  .badge h4{margin:0 0 2px;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
+  .badge p{margin:0;font-size:12px;line-height:1.3}
+  .badge.got{border-color:var(--ink);color:var(--ink);background:#fff;box-shadow:inset 4px 0 0 var(--red)}
+  .badge.got p{color:var(--muted)}
+  </style>
+  <aside class="shop" aria-label="Supply ledger">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tb-gear" aria-selected="true" aria-controls="tab-gear" data-tab="gear" type="button">Gear</button>
+      <button role="tab" id="tb-crew" aria-selected="false" aria-controls="tab-crew" data-tab="crew" type="button">Crew</button>
+      <button role="tab" id="tb-hall" aria-selected="false" aria-controls="tab-hall" data-tab="hall" type="button">Hall</button>
+      <button role="tab" id="tb-awards" aria-selected="false" aria-controls="tab-awards" data-tab="awards" type="button">Awards</button>
+    </div>
+
+    <section class="pane" id="tab-gear" role="tabpanel" aria-labelledby="tb-gear">
+      <h3 class="sec">Upgrades</h3>
+      <ul class="list" id="gear-list"></ul>
+      <h3 class="sec">One-time tech</h3>
+      <ul class="list" id="tech-list"></ul>
+      <p class="empty" id="tech-empty" hidden>New tech shows up as you earn more.</p>
+    </section>
+
+    <section class="pane" id="tab-crew" role="tabpanel" aria-labelledby="tb-crew" hidden>
+      <div class="bulk" role="group" aria-label="Buy amount">Buy
+        <button type="button" data-mode="1" aria-pressed="true">1</button>
+        <button type="button" data-mode="10" aria-pressed="false">10</button>
+        <button type="button" data-mode="max" aria-pressed="false">Max</button>
+      </div>
+      <ul class="list" id="crew-list"></ul>
+    </section>
+
+    <section class="pane" id="tab-hall" role="tabpanel" aria-labelledby="tb-hall" hidden>
+      <div class="card">
+        <h3>Hall of Fame</h3>
+        <p>Retire from the range to reset credits, gear, crew and the range tier. You keep your medals, and each medal adds 10% to all income.</p>
+        <p class="big" id="pend">&nbsp;</p>
+        <p id="nextmedal"></p>
+        <button class="btn" id="retire" type="button">Retire from the range</button>
+      </div>
+      <h3 class="sec">Career</h3>
+      <dl class="stats">
+        <dt>Medals</dt><dd id="st-medals">0</dd>
+        <dt>Credits this run</dt><dd id="st-run">0</dd>
+        <dt>Credits all time</dt><dd id="st-life">0</dd>
+        <dt>Shots fired</dt><dd id="st-shots">0</dd>
+        <dt>Bullseyes</dt><dd id="st-bulls">0</dd>
+        <dt>Critical hits</dt><dd id="st-crits">0</dd>
+        <dt>Bonus targets</dt><dd id="st-golds">0</dd>
+        <dt>Retirements</dt><dd id="st-ret">0</dd>
+      </dl>
+      <p class="empty" id="savestat"></p>
+      <button class="btn ghost" id="savenow" type="button">Save now</button>
+      <label class="opt" for="sound"><input type="checkbox" id="sound"> Sound effects</label>
+      <button class="btn ghost" id="wipe" type="button">Wipe save</button>
+    </section>
+
+    <section class="pane" id="tab-awards" role="tabpanel" aria-labelledby="tb-awards" hidden>
+      <p class="empty" id="ach-summary"></p>
+      <div class="badges" id="badges"></div>
+    </section>
+  </aside>
+</main>
+</div>
+
+<style>
+#toasts{position:fixed;left:16px;bottom:16px;display:grid;gap:8px;z-index:20;max-width:min(360px,calc(100vw - 32px));pointer-events:none}
+.toast{background:var(--ink);color:var(--sheet);padding:10px 14px;border-left:6px solid var(--red);font-size:14px;animation:slide .25s ease-out}
+.toast b{font-family:var(--display);font-size:17px;letter-spacing:.04em;text-transform:uppercase;display:block}
+@keyframes slide{from{opacity:0;transform:translateY(8px)}}
+</style>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Data ---------- */
+const GROWTH = 1.15;
+const CREW = [
+  {name:"Rookie Marksman", desc:"Fires one steady round every second.", base:15, rate:1},
+  {name:"Range Assistant", desc:"Swaps the targets and tallies the scores.", base:110, rate:6},
+  {name:"Rifle Rack", desc:"Four barrels and no waiting between shots.", base:1200, rate:45},
+  {name:"Clay Launcher", desc:"A sky full of discs, paid per hit.", base:14000, rate:320},
+  {name:"Sniper's Nest", desc:"Long-range hits with a long-range bonus.", base:180000, rate:2400},
+  {name:"Orbital Scope", desc:"Satellite fire support. Very expensive ammo.", base:2.5e6, rate:18000},
+  {name:"Time-Share Range", desc:"Yesterday's crew shoot today's targets.", base:4e7, rate:140000}
+];
+const GEAR = [
+  {id:"sights", name:"Better Sights", desc:"Every shot pays +1 more.", base:12, growth:1.22, max:Infinity, eff:()=>"Base shot: ¢"+fmt(perShot())},
+  {id:"steady", name:"Steady Hand", desc:"+2% chance of a critical hit.", base:60, growth:1.5, max:25, eff:()=>"Crit chance: "+Math.round(critChance()*100)+"%"},
+  {id:"hollow", name:"Hollow Points", desc:"Critical hits do +0.5× damage.", base:150, growth:1.6, max:20, eff:()=>"Crit damage: ×"+critMult()},
+  {id:"wide", name:"Wide Rings", desc:"The bullseye zone grows by 2%.", base:400, growth:2.2, max:5, eff:()=>"Bullseye radius: "+Math.round(bullR()*100)+"%"},
+  {id:"coach", name:"Coach's Whistle", desc:"Each shot also pays 1% of your per-second income.", base:1500, growth:2.4, max:10, eff:()=>"Bonus per shot: ¢"+fmt(cps()*0.01*S.coach)}
+];
+const TECH = [
+  {id:"ammo1", name:"Match-Grade Ammo", desc:"Shots pay ×2.", cost:500, type:"click", mult:2},
+  {id:"crew1", name:"Shift Whistle", desc:"Crew income ×2.", cost:2000, type:"crew", mult:2},
+  {id:"ammo2", name:"Tungsten Rounds", desc:"Shots pay ×2.", cost:25000, type:"click", mult:2},
+  {id:"crew2", name:"Range Contracts", desc:"Crew income ×2.", cost:60000, type:"crew", mult:2},
+  {id:"all1", name:"Sponsorship Deal", desc:"All income ×1.5.", cost:1e6, type:"all", mult:1.5},
+  {id:"ammo3", name:"Depleted Core", desc:"Shots pay ×2.", cost:2.5e6, type:"click", mult:2},
+  {id:"crew3", name:"Union Charter", desc:"Crew income ×2.", cost:3e6, type:"crew", mult:2},
+  {id:"all2", name:"TV Rights", desc:"All income ×2.", cost:5e7, type:"all", mult:2}
+];
+const TIERS = [
+  {name:"Beginner's Lane", at:0},
+  {name:"Club Range", at:1e3},
+  {name:"Regional Course", at:3e4},
+  {name:"National Circuit", at:1e6},
+  {name:"Olympic Pit", at:3e7},
+  {name:"Black Ops Range", at:1e9},
+  {name:"Orbital Gauntlet", at:3e10}
+];
+const SPEED = [0, 0.7, 1.0, 1.4, 1.9, 2.4, 3.0]; // radians per second
+const crewTotal = () => S.crew.reduce((a,b)=>a+b,0);
+const techCount = () => Object.keys(S.tech).length;
+const G = (id,name,desc,goal,cur) => ({id,name,desc,goal,cur});
+const ACH = [
+  G("first","First Round","Fire a shot.",1,()=>S.shots),
+  G("s10","Sighting In","Fire 10 shots.",10,()=>S.shots),
+  G("hire","Hired Help","Hire your first crew member.",1,crewTotal),
+  G("sights5","Squint Less","Buy 5 levels of Better Sights.",5,()=>S.sights),
+  G("s100","Warm-Up","Fire 100 shots.",100,()=>S.shots),
+  G("b10","Dead Centre","Hit 10 bullseyes.",10,()=>S.bulls),
+  G("l1k","Pocket Money","Earn \u00A21,000 in total.",1e3,()=>S.life),
+  G("tier1","Club Member","Reach range tier 1. The target starts to move.",1,tier),
+  G("c10","Small Team","Hire 10 crew members.",10,crewTotal),
+  G("crit","Lucky Shot","Land a critical hit. Buy Steady Hand to raise the odds.",1,()=>S.crits),
+  G("gold","Golden Hour","Hit a bonus target.",1,()=>S.golds),
+  G("tech3","Well Equipped","Buy 3 one-time tech upgrades.",3,techCount),
+  G("s1k","Trigger Finger","Fire 1,000 shots.",1000,()=>S.shots),
+  G("tier2","Regional Qualifier","Reach range tier 2.",2,tier),
+  G("c50","Full Staff","Hire 50 crew members.",50,crewTotal),
+  G("l100k","Six Figures","Earn \u00A2100,000 in total.",1e5,()=>S.life),
+  G("b100","Bull Run","Hit 100 bullseyes.",100,()=>S.bulls),
+  G("l1m","Seven Figures","Earn \u00A21M in total.",1e6,()=>S.life),
+  G("tier3","National Circuit","Reach range tier 3.",3,tier),
+  G("medal","Hall of Fame","Retire from the range once.",1,()=>S.medals),
+  G("s10k","Muscle Memory","Fire 10,000 shots.",10000,()=>S.shots),
+  G("b500","Sharpshooter","Hit 500 bullseyes.",500,()=>S.bulls),
+  G("tier4","Olympian","Reach range tier 4.",4,tier),
+  G("med5","Decorated","Hold 5 medals.",5,()=>S.medals),
+  G("c100","Small Army","Hire 100 crew members.",100,crewTotal),
+  G("l1b","Range Baron","Earn \u00A21B in total.",1e9,()=>S.life),
+  G("tier6","Out of This World","Reach range tier 6, the Orbital Gauntlet.",6,tier),
+  G("l1t","Range Tycoon","Earn \u00A21T in total.",1e12,()=>S.life)
+];
+ACH.forEach(a => a.test = () => a.cur() >= a.goal);
+const goalReward = () => Math.round(20 + cps()*40 + perShot()*30);
+
+/* ---------- State ---------- */
+const KEY = "bullseye-bureau-v1";
+function defaults(){
+  return {credits:0,run:0,life:0,shots:0,bulls:0,crits:0,golds:0,
+    sights:0,steady:0,hollow:0,wide:0,coach:0,
+    crew:CREW.map(()=>0),tech:{},medals:0,retired:0,ach:{},sound:false,t:Date.now()};
+}
+function sanitize(d){
+  const base = defaults();
+  if(!d || typeof d !== "object") return base;
+  for(const k of Object.keys(base)){
+    if(k==="crew"){ base.crew = CREW.map((_,i)=>Math.max(0,Math.floor(Number(d.crew && d.crew[i])||0))); }
+    else if(k==="tech"||k==="ach"){ base[k] = (d[k] && typeof d[k]==="object") ? Object.assign({}, d[k]) : {}; }
+    else if(k==="sound"){ base.sound = !!d.sound; }
+    else if(typeof d[k]==="number" && isFinite(d[k])){ base[k] = d[k]; }
+  }
+  return base;
+}
+let S = defaults();
+
+let saveWarned = false, lastSaved = 0;
+function save(){
+  S.t = Date.now();
+  try{
+    localStorage.setItem(KEY, JSON.stringify(S));
+    lastSaved = S.t;
+    return true;
+  }catch(e){
+    if(!saveWarned){ saveWarned = true; setTimeout(()=>toast("Can't save here", "This browser is blocking storage, so progress will be lost when you close the page."), 0); }
+    return false;
+  }
+}
+function loadSaved(){
+  try{ const raw = localStorage.getItem(KEY); if(raw) return sanitize(JSON.parse(raw)); }catch(e){}
+  return null;
+}
+
+/* ---------- Formatting ---------- */
+const SUFFIX = ["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
+function fmt(n){
+  if(!isFinite(n)) return "∞";
+  if(n < 1000){
+    if(n < 10 && Math.abs(n - Math.round(n)) > 0.005) return (Math.floor(n*10)/10).toFixed(1);
+    return String(Math.floor(n));
+  }
+  let e = Math.min(Math.floor(Math.log10(n)/3), SUFFIX.length-1);
+  const v = n / Math.pow(1000, e);
+  return v.toFixed(v<10?2:v<100?1:0) + SUFFIX[e];
+}
+
+/* ---------- Derived values ---------- */
+function achCount(){ return Object.keys(S.ach).length; }
+function techMult(type){ let m=1; for(const t of TECH){ if(S.tech[t.id] && t.type===type) m*=t.mult; } return m; }
+function allMult(){ return techMult("all") * (1 + 0.1*S.medals) * (1 + 0.01*achCount()); }
+function perShot(){ return (1 + S.sights) * techMult("click") * allMult() * hazard(); }
+function cps(){ let c=0; for(let i=0;i<CREW.length;i++) c += CREW[i].rate * S.crew[i]; return c * techMult("crew") * allMult(); }
+function critChance(){ return Math.min(0.5, S.steady*0.02); }
+function critMult(){ return 3 + 0.5*S.hollow; }
+function tier(){ let t = 0; for(let i=0;i<TIERS.length;i++){ if(S.run >= TIERS[i].at) t = i; } return t; }
+function hazard(){ return 1 + 0.5*tier(); }
+function targetScale(t){ return Math.max(0.62, 1 - 0.06*t); }
+function bullR(){ return (0.14 + 0.02*S.wide) * (1 - 0.07*tier()); }
+const INNER_R = 0.42;
+function pendingMedals(){ return Math.floor(Math.sqrt(S.run / 1e6)); }
+
+function gain(n){ S.credits += n; S.run += n; S.life += n; }
+
+/* ---------- Elements ---------- */
+const $ = id => document.getElementById(id);
+const stage = $("stage"), target = $("target"), holes = $("holes"), floats = $("floats"), goldBtn = $("gold");
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Sound ---------- */
+let actx = null;
+function blip(freq, dur, type, vol){
+  if(!S.sound) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(Math.max(40,freq/3), t+dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur);
+  }catch(e){}
+}
+
+/* ---------- Toasts, floats, holes ---------- */
+function toast(title, text){
+  const el = document.createElement("div");
+  el.className = "toast";
+  const b = document.createElement("b"); b.textContent = title; el.appendChild(b);
+  if(text){ el.appendChild(document.createTextNode(text)); }
+  $("toasts").appendChild(el);
+  while($("toasts").childElementCount > 4) $("toasts").firstChild.remove();
+  setTimeout(()=>el.remove(), 4200);
+}
+function floatText(x, y, text, label, cls){
+  const el = document.createElement("div");
+  el.className = "float " + (cls||"");
+  el.style.left = x + "px"; el.style.top = y + "px";
+  el.textContent = text;
+  if(label){ const s = document.createElement("small"); s.textContent = label; el.appendChild(s); }
+  floats.appendChild(el);
+  if(floats.childElementCount > 40) floats.firstChild.remove();
+  setTimeout(()=>el.remove(), 950);
+}
+function addHole(x, y, crewShot){
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", y.toFixed(1));
+  c.setAttribute("r", crewShot ? "1.6" : "2.3");
+  c.setAttribute("class", "hole" + (crewShot ? " crew" : ""));
+  holes.appendChild(c);
+  while(holes.childElementCount > 24) holes.firstChild.remove();
+  setTimeout(()=>c.remove(), 6000);
+}
+
+/* ---------- Shooting ---------- */
+function shoot(nx, ny, px, py){
+  const d = Math.hypot(nx, ny);
+  if(d > 1) return;
+  const zone = d <= bullR() ? "bull" : d <= INNER_R ? "inner" : "outer";
+  const zm = zone==="bull" ? 5 : zone==="inner" ? 2 : 1;
+  let pay = (perShot() + cps()*0.01*S.coach) * zm;
+  const crit = Math.random() < critChance();
+  if(crit){ pay *= critMult(); S.crits++; }
+  gain(pay);
+  S.shots++;
+  if(zone==="bull") S.bulls++;
+  addHole(nx*100, ny*100, false);
+  const label = (zone==="bull" ? "Bullseye" : zone==="inner" ? "Inner" : "") + (crit ? (zone==="outer" ? "Crit" : " crit") : "");
+  floatText(px, py, "+" + fmt(pay), label.trim(), (zone==="bull"?"bull ":"") + (crit?"crit":""));
+  if(!reduceMotion && target.animate){
+    target.animate([{transform:"scale(1)"},{transform:"scale(.975)"},{transform:"scale(1)"}], {duration:110});
+  }
+  if(zone==="bull") blip(920, .16, "triangle", .07); else blip(zone==="inner"?520:360, .1, "square", .035);
+  checkAch(); updateGoals(); refreshHeader();
+}
+target.addEventListener("pointerdown", e => {
+  if(e.button !== undefined && e.button > 0) return;
+  e.preventDefault();
+  const r = target.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+  const nx = (e.clientX - r.left)/r.width*2 - 1, ny = (e.clientY - r.top)/r.height*2 - 1;
+  shoot(nx, ny, e.clientX - sr.left, e.clientY - sr.top);
+});
+target.addEventListener("keydown", e => {
+  if(e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  const a = Math.random()*Math.PI*2, d = Math.random()*0.3;
+  const r = target.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+  const nx = Math.cos(a)*d, ny = Math.sin(a)*d;
+  shoot(nx, ny, r.left + r.width*(nx+1)/2 - sr.left, r.top + r.height*(ny+1)/2 - sr.top);
+});
+target.addEventListener("contextmenu", e => e.preventDefault());
+
+/* ---------- Bonus target ---------- */
+let nextGold = Date.now() + 30000 + Math.random()*30000, goldUntil = 0;
+function spawnGold(){
+  const sr = stage.getBoundingClientRect();
+  const w = Math.max(0, sr.width - 90), h = Math.max(0, sr.height - 90);
+  goldBtn.style.left = (8 + Math.random()*w) + "px";
+  goldBtn.style.top = (8 + Math.random()*h) + "px";
+  goldBtn.hidden = false;
+  goldUntil = Date.now() + Math.max(3500, 8000 - 700*tier());
+}
+goldBtn.addEventListener("click", e => {
+  e.stopPropagation();
+  const reward = Math.max(cps()*45, perShot()*40);
+  const sr = stage.getBoundingClientRect(), br = goldBtn.getBoundingClientRect();
+  gain(reward); S.golds++;
+  floatText(br.left + br.width/2 - sr.left, br.top - sr.top, "+" + fmt(reward), "Bonus", "bull crit");
+  goldBtn.hidden = true; goldUntil = 0;
+  nextGold = Date.now() + 45000 + Math.random()*45000;
+  blip(1200, .3, "triangle", .08);
+  checkAch(); refreshHeader();
+});
+
+/* ---------- Shop ---------- */
+let crewMode = "1";
+function costOf(base, g, owned, n){ return base*Math.pow(g, owned)*(Math.pow(g, n)-1)/(g-1); }
+function maxAff(base, g, owned){
+  let n=0, c=0, next = base*Math.pow(g, owned);
+  while(c + next <= S.credits && n < 1000){ c += next; n++; next *= g; }
+  return n;
+}
+function gearInfo(i){
+  const g = GEAR[i], lvl = S[g.id], maxed = lvl >= g.max, cost = g.base*Math.pow(g.growth, lvl);
+  return {n:1, cost, maxed, can:!maxed && S.credits >= cost, lvl, label: g.max===Infinity ? "Lv "+lvl : "Lv "+lvl+"/"+g.max, eff:g.eff()};
+}
+function crewInfo(i){
+  const u = CREW[i], owned = S.crew[i];
+  const n = crewMode==="max" ? Math.max(1, maxAff(u.base, GROWTH, owned)) : Number(crewMode);
+  const cost = costOf(u.base, GROWTH, owned, n);
+  const each = u.rate*techMult("crew")*allMult();
+  return {n, cost, can:S.credits >= cost, lvl:owned, label:"×"+owned,
+    eff:"¢"+fmt(each)+"/s each · ¢"+fmt(each*owned)+"/s total"};
+}
+function itemHtml(kind, idx, name, desc){
+  return '<li class="item" data-kind="'+kind+'" data-idx="'+idx+'">'+
+    '<div><h4>'+name+'<span class="lvl"></span></h4><p>'+desc+'</p><p class="eff"></p></div>'+
+    '<button class="buy" type="button" data-buy="'+kind+'" data-idx="'+idx+'"><span class="amt"></span><small class="sub"></small></button></li>';
+}
+function buildGear(){
+  $("gear-list").innerHTML = GEAR.map((g,i)=>itemHtml("gear", i, g.name, g.desc)).join("");
+}
+function buildCrew(){
+  $("crew-list").innerHTML = CREW.map((u,i)=>itemHtml("crew", i, u.name, u.desc)).join("");
+}
+let techSig = "";
+function visibleTech(){ return TECH.filter(t => !S.tech[t.id] && S.run >= t.cost*0.25); }
+function buildTech(){
+  const vis = visibleTech();
+  techSig = vis.map(t=>t.id).join(",");
+  $("tech-list").innerHTML = vis.map(t => itemHtml("tech", t.id, t.name, t.desc)).join("");
+  $("tech-empty").hidden = vis.length > 0;
+}
+function paintItem(li, info){
+  const lvl = li.querySelector(".lvl"), eff = li.querySelector(".eff"), btn = li.querySelector(".buy");
+  const amt = li.querySelector(".amt"), sub = li.querySelector(".sub");
+  if(lvl) lvl.textContent = info.label || "";
+  if(eff) eff.textContent = info.eff || "";
+  btn.disabled = !info.can;
+  if(info.maxed){ amt.textContent = "Maxed"; sub.textContent = ""; }
+  else { amt.textContent = "¢" + fmt(info.cost); sub.textContent = info.n > 1 ? "Buy ×" + info.n : "Buy"; }
+}
+function updateShop(){
+  if(visibleTech().map(t=>t.id).join(",") !== techSig) buildTech();
+  document.querySelectorAll("#gear-list .item").forEach(li => paintItem(li, gearInfo(+li.dataset.idx)));
+  document.querySelectorAll("#crew-list .item").forEach(li => paintItem(li, crewInfo(+li.dataset.idx)));
+  document.querySelectorAll("#tech-list .item").forEach(li => {
+    const t = TECH.find(x => x.id === li.dataset.idx);
+    paintItem(li, {n:1, cost:t.cost, can:S.credits >= t.cost, label:"", eff:""});
+  });
+}
+function buy(kind, idx){
+  if(kind==="gear"){
+    const info = gearInfo(+idx); if(!info.can) return;
+    S.credits -= info.cost; S[GEAR[+idx].id]++;
+  } else if(kind==="crew"){
+    const info = crewInfo(+idx); if(!info.can) return;
+    S.credits -= info.cost; S.crew[+idx] += info.n;
+  } else if(kind==="tech"){
+    const t = TECH.find(x => x.id === idx); if(!t || S.tech[t.id] || S.credits < t.cost) return;
+    S.credits -= t.cost; S.tech[t.id] = true;
+    buildTech();
+  }
+  blip(660, .12, "triangle", .05);
+  checkAch(); refreshHeader(); updateShop(); updateHall(); updateGoals();
+  save();
+}
+$("tab-gear").addEventListener("click", e => { const b = e.target.closest("[data-buy]"); if(b) buy(b.dataset.buy, b.dataset.idx); });
+$("tab-crew").addEventListener("click", e => {
+  const b = e.target.closest("[data-buy]"); if(b){ buy(b.dataset.buy, b.dataset.idx); return; }
+  const m = e.target.closest("[data-mode]");
+  if(m){
+    crewMode = m.dataset.mode;
+    document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", String(x === m)));
+    updateShop();
+  }
+});
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll(".tabs button").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+  document.querySelectorAll(".pane").forEach(p => p.hidden = p.id !== "tab-" + btn.dataset.tab);
+  updateShop(); updateHall();
+}));
+
+/* ---------- Awards ---------- */
+function buildAwards(){
+  $("badges").innerHTML = ACH.map(a => {
+    const got = !!S.ach[a.id];
+    const prog = got ? "Complete" : fmt(Math.min(a.cur(), a.goal)) + " / " + fmt(a.goal);
+    return '<div class="badge'+(got?' got':'')+'"><h4>'+a.name+'</h4><p>'+a.desc+'</p><p><b>'+prog+'</b></p></div>';
+  }).join("");
+  $("ach-summary").textContent = achCount() + " of " + ACH.length + " goals complete. Each one pays credits and adds 1% to all income.";
+}
+function checkAch(){
+  let changed = false;
+  for(const a of ACH){
+    if(!S.ach[a.id] && a.test()){
+      const r = goalReward(); gain(r);
+      S.ach[a.id] = true; changed = true;
+      toast("Goal complete: " + a.name, "+\u00A2" + fmt(r) + " and +1% income.");
+      blip(780, .25, "triangle", .06);
+    }
+  }
+  if(changed){ buildAwards(); buildGoals(); refreshHeader(); save(); }
+}
+
+/* ---------- Goals ---------- */
+let goalSig = "";
+function activeGoals(){ return ACH.filter(a => !S.ach[a.id]).slice(0,3); }
+function buildGoals(){
+  const act = activeGoals();
+  goalSig = act.map(a=>a.id).join(",");
+  $("goals").innerHTML = act.map(a =>
+    '<li class="goal" data-id="'+a.id+'"><h3>'+a.name+'<span class="gp"></span></h3><p>'+a.desc+' Reward: <b class="gr"></b> and +1% income.</p>'+
+    '<div class="bar"><i></i></div></li>').join("");
+  $("goals-foot").textContent = act.length ? achCount() + " of " + ACH.length + " goals complete." : "Every goal complete. Retire for more medals and keep climbing.";
+  updateGoals();
+}
+function updateGoals(){
+  if(activeGoals().map(a=>a.id).join(",") !== goalSig){ buildGoals(); return; }
+  const rw = "\u00A2" + fmt(goalReward());
+  document.querySelectorAll("#goals .goal").forEach(li => {
+    const a = ACH.find(x => x.id === li.dataset.id);
+    const cur = Math.min(a.cur(), a.goal);
+    li.querySelector(".gp").textContent = fmt(cur) + " / " + fmt(a.goal);
+    li.querySelector(".gr").textContent = rw;
+    li.querySelector(".bar i").style.width = (cur/a.goal*100).toFixed(1) + "%";
+  });
+}
+
+/* ---------- Range tier and target motion ---------- */
+let lastTier = 0;
+function updateTier(){
+  const t = tier(), cur = TIERS[t], nxt = TIERS[t+1];
+  $("tier-name").textContent = "Tier " + t + " \u00B7 " + cur.name;
+  document.querySelector(".lane").textContent = "Tier " + t + " \u00B7 " + cur.name;
+  let frac = 1;
+  if(nxt){ frac = t === 0 ? S.run/nxt.at : (Math.log10(Math.max(S.run,1)) - Math.log10(cur.at)) / (Math.log10(nxt.at) - Math.log10(cur.at)); }
+  $("tier-bar").style.width = (Math.max(0, Math.min(1, frac))*100).toFixed(1) + "%";
+  const bullPct = Math.round((1 - 0.07*t)*100), size = Math.round(targetScale(t)*100);
+  $("tier-note").textContent = (t === 0 ? "The target holds still. " : "The target moves, and is " + size + "% size. ") +
+    "Bullseye at " + bullPct + "% of normal. Hazard pay: shots \u00D7" + hazard().toFixed(1) + ". " +
+    (nxt ? "Next tier at \u00A2" + fmt(nxt.at) + " earned this run (now \u00A2" + fmt(S.run) + ")." : "Top tier. Retire to climb again with a bigger bonus.");
+}
+const mover = $("mover");
+let phase = 0, lastFrame = performance.now();
+function motion(now){
+  const dt = Math.min(0.1, (now - lastFrame)/1000); lastFrame = now;
+  const t = tier(), sc = targetScale(t);
+  let x = 0, y = 0;
+  if(!reduceMotion && t > 0){
+    phase += SPEED[t]*dt;
+    const ax = Math.max(0, (stage.clientWidth - mover.offsetWidth*sc)/2 - 14);
+    const ay = t >= 2 ? Math.max(0, (stage.clientHeight - mover.offsetHeight*sc)/2 - 14) : 0;
+    x = ax*Math.sin(phase); y = ay*Math.sin(phase*1.31 + 1);
+  }
+  mover.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + sc.toFixed(3) + ")";
+  requestAnimationFrame(motion);
+}
+requestAnimationFrame(motion);
+
+/* ---------- Hall ---------- */
+function armButton(btn, confirmLabel, fn){
+  const label = btn.textContent;
+  btn.addEventListener("click", () => {
+    if(btn.dataset.armed){ clearTimeout(btn._t); delete btn.dataset.armed; btn.textContent = label; fn(); }
+    else { btn.dataset.armed = "1"; btn.textContent = confirmLabel; btn._t = setTimeout(()=>{ delete btn.dataset.armed; btn.textContent = label; }, 4000); }
+  });
+}
+function updateHall(){
+  if($("tab-hall").hidden) return;
+  const p = pendingMedals();
+  $("pend").textContent = p >= 1 ? "Retire now for +" + p + " medal" + (p===1?"":"s") : "Earn ¢1M in one run to retire.";
+  const need = Math.pow(p+1, 2)*1e6;
+  $("nextmedal").textContent = "Next medal at ¢" + fmt(need) + " earned this run (now ¢" + fmt(S.run) + ").";
+  $("retire").disabled = p < 1;
+  $("st-medals").textContent = fmt(S.medals);
+  $("st-run").textContent = "¢" + fmt(S.run);
+  $("st-life").textContent = "¢" + fmt(S.life);
+  $("st-shots").textContent = S.shots.toLocaleString("en-GB");
+  $("st-bulls").textContent = S.bulls.toLocaleString("en-GB");
+  $("st-crits").textContent = S.crits.toLocaleString("en-GB");
+  $("st-golds").textContent = S.golds.toLocaleString("en-GB");
+  $("st-ret").textContent = S.retired;
+  $("savestat").textContent = lastSaved ? "Progress saves automatically, including when you close the page. Last saved " + new Date(lastSaved).toLocaleTimeString("en-GB") + "." : "Progress saves automatically in this browser, including when you close the page.";
+}
+armButton($("retire"), "Confirm: retire now", () => {
+  const p = pendingMedals(); if(p < 1) return;
+  const keep = {medals:S.medals+p, life:S.life, shots:S.shots, bulls:S.bulls, crits:S.crits, golds:S.golds, ach:S.ach, sound:S.sound, retired:S.retired+1};
+  S = Object.assign(defaults(), keep);
+  rebuild(); save();
+  toast("Retired", "You earned " + p + " medal" + (p===1?"":"s") + ". Income bonus is now ×" + allMult().toFixed(2) + ".");
+});
+armButton($("wipe"), "Confirm: erase everything", () => {
+  S = defaults();
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  rebuild(); toast("Save wiped", "Back to your first shot.");
+});
+$("savenow").addEventListener("click", () => { const ok = save(); toast(ok ? "Saved" : "Not saved", ok ? "Progress is stored in this browser." : "Storage is blocked here."); updateHall(); });
+$("sound").addEventListener("change", e => { S.sound = e.target.checked; save(); blip(660, .1, "triangle", .05); });
+
+/* ---------- Header ---------- */
+function refreshHeader(){
+  $("credits").textContent = fmt(S.credits);
+  $("cps").textContent = fmt(cps());
+  $("pershot").textContent = fmt(perShot() + cps()*0.01*S.coach);
+  $("bonus").textContent = "×" + allMult().toFixed(2);
+  document.getElementById("bull").setAttribute("r", (bullR()*100).toFixed(1));
+}
+function rebuild(){
+  lastTier = tier(); updateTier();
+  buildGear(); buildCrew(); buildTech(); buildAwards(); buildGoals();
+  $("sound").checked = S.sound;
+  refreshHeader(); updateShop(); updateHall();
+}
+
+/* ---------- Main loop ---------- */
+let last = Date.now(), holeClock = 0, shopClock = 0, achClock = 0, saveClock = 0;
+function tick(){
+  const now = Date.now();
+  let dt = (now - last)/1000; last = now;
+  if(dt <= 0) return;
+  if(dt > 3){
+    const away = Math.min(dt, 7200), g = cps()*away;
+    if(g > 0){ gain(g); toast("Welcome back", "Your crew earned ¢" + fmt(g) + " while you were away."); }
+  } else {
+    gain(cps()*dt);
+  }
+  const c = cps();
+  holeClock += dt; shopClock += dt; achClock += dt; saveClock += dt;
+  if(c > 0 && holeClock >= 0.8 && !document.hidden){
+    holeClock = 0;
+    const a = Math.random()*Math.PI*2, d = Math.sqrt(Math.random())*0.95;
+    addHole(Math.cos(a)*d*100, Math.sin(a)*d*100, true);
+  }
+  if(!goldBtn.hidden && now > goldUntil){ goldBtn.hidden = true; nextGold = now + 45000 + Math.random()*45000; }
+  else if(goldBtn.hidden && now > nextGold && !document.hidden){ spawnGold(); }
+  $("credits").textContent = fmt(S.credits);
+  $("cps").textContent = fmt(c);
+  const tr = tier();
+  if(tr !== lastTier){
+    if(tr > lastTier) toast("Tier " + tr + ": " + TIERS[tr].name, "The range gets harder, and shots pay \u00D7" + hazard().toFixed(1) + ".");
+    lastTier = tr; refreshHeader(); updateTier();
+  }
+  if(shopClock >= 0.25){ shopClock = 0; updateShop(); updateHall(); updateGoals(); updateTier(); }
+  if(achClock >= 1){ achClock = 0; checkAch(); }
+  if(saveClock >= 5){ saveClock = 0; save(); }
+}
+
+/* ---------- Boot ---------- */
+if(window.claude && window.claude.hot && window.claude.hot.snapshot){
+  window.claude.hot.snapshot(() => JSON.parse(JSON.stringify(S)));
+}
+function start(data){
+  if(data && typeof data.credits === "number"){
+    S = sanitize(data);
+  } else {
+    const saved = loadSaved();
+    if(saved){
+      S = saved;
+      const away = Math.min((Date.now() - S.t)/1000, 7200);
+      if(away > 10){
+        const g = cps()*away;
+        if(g > 0){ gain(g); setTimeout(()=>toast("Welcome back", "Your crew earned ¢" + fmt(g) + " while you were away."), 400); }
+      }
+    }
+  }
+  last = Date.now();
+  rebuild(); checkAch();
+  setInterval(tick, 100);
+  const flush = () => { gain(0); save(); };
+  window.addEventListener("pagehide", flush);
+  window.addEventListener("beforeunload", flush);
+  document.addEventListener("freeze", flush);
+  document.addEventListener("visibilitychange", () => { if(document.hidden) flush(); });
+  window.addEventListener("blur", save);
+}
+if(window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+})();
+</script>
+</body>
+</html>

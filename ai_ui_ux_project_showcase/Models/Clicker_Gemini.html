@@ -1,0 +1,144 @@
+<!-- ... Existing Code ... -->
+      // Progressive difficulty: steeper cost scaling and higher prestige requirements as mastery increases
+      const BASE_COST_MULTIPLIER = 1.18;
+      const PRESTIGE_THRESHOLD = 100000;
+      const SAVE_KEY = 'quantum_core_clicker_save_v1';
+
+      // ==========================================
+      // 3. GAME STATE & PERSISTENCE
+      // ==========================================
+      let state = {
+        energy: 0,
+        totalEarned: 0,
+        totalClicks: 0,
+        generators: {},
+        upgrades: {},
+        specialUpgrades: {},
+        unlockedAchievements: [],
+        darkMatter: 0,
+        prestigeCount: 0,
+        completedGoals: [],
+        goalProgress: {},
+        frenzyUntil: 0,
+        lastTick: Date.now()
+      };
+
+      function saveGame() {
+        try {
+          state.lastTick = Date.now();
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.error('Failed to save game progress:', e);
+        }
+      }
+
+      function loadGame() {
+        try {
+          const savedData = localStorage.getItem(SAVE_KEY);
+          if (savedData) {
+            const parsed = JSON.parse(savedData);
+            // Merge into default state to ensure schema safety
+            state = { ...state, ...parsed };
+            
+            // Calculate offline progress earnings (capped at 12 hours)
+            const now = Date.now();
+            const elapsedSeconds = (now - (state.lastTick || now)) / 1000;
+            if (elapsedSeconds > 10) {
+              const eps = calculateEPS();
+              const offlineGain = eps * Math.min(elapsedSeconds, 43200); // max 12 hours
+              if (offlineGain > 0) {
+                state.energy += offlineGain;
+                state.totalEarned += offlineGain;
+                setTimeout(() => {
+                  showNotification(`Welcome Back! Your reactors generated ${formatNumber(offlineGain)} Energy while offline.`);
+                }, 1000);
+              }
+            }
+          }
+        } catch (e) {
+          console.error('Failed to load saved game:', e);
+        }
+      }
+
+      function resetGameSave() {
+        if (confirm('Are you sure you want to perform a factory reset? All progress, generators, and Dark Matter will be wiped.')) {
+          localStorage.removeItem(SAVE_KEY);
+          location.reload();
+        }
+      }
+
+      function exportSaveData() {
+        saveGame();
+        const data = localStorage.getItem(SAVE_KEY);
+        const encoded = btoa(data);
+        navigator.clipboard.writeText(encoded).then(() => {
+          showNotification('Save data copied to clipboard as an export string!');
+        }).catch(() => {
+          prompt('Copy your save code:', encoded);
+        });
+      }
+
+      function importSaveData() {
+        const encoded = prompt('Paste your save export string here:');
+        if (!encoded) return;
+        try {
+          const decoded = atob(encoded);
+          const parsed = JSON.parse(decoded);
+          if (parsed && typeof parsed.energy === 'number') {
+            state = parsed;
+            saveGame();
+            location.reload();
+          } else {
+            showNotification('Invalid save code format.');
+          }
+        } catch (e) {
+          showNotification('Failed to decode save string.');
+        }
+      }
+
+      // ==========================================
+      // 4. AUDIO ENGINE (Web Audio API)
+// ... -- snip --
+      function initGame() {
+        loadGame();
+        buildShopUI();
+        buildSpecialShopUI();
+        buildAchievementsUI();
+        buildGoalsUI();
+        updateUI();
+
+        // Bind main core click event
+        const coreBtn = document.getElementById('quantum-core-btn');
+        coreBtn.addEventListener('click', (e) => {
+          triggerQuantumClick(e);
+        });
+
+        // Auto-save loop every 5 seconds
+        setInterval(() => {
+          saveGame();
+        }, 5000);
+
+        // Save immediately when closing or switching tabs
+        window.addEventListener('beforeunload', () => {
+          saveGame();
+        });
+
+        // Main game loop (60 FPS / 16ms ticks)
+        let lastFrameTime = performance.now();
+        function gameLoop(now) {
+          const dt = (now - lastFrameTime) / 1000;
+          lastFrameTime = now;
+
+          if (dt > 0 && dt < 1) {
+            updateGame(dt);
+          }
+
+          requestAnimationFrame(gameLoop);
+        }
+        requestAnimationFrame(gameLoop);
+      }
+
+      window.onload = initGame;
+    </script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+
+<div id="starforge-savegame" class="ssg">
+<style>
+#starforge-savegame{font-family:Inter,system-ui,sans-serif;color:#edf3ff;background:#0b1224;border:1px solid #2a3b59;border-radius:19px;padding:17px;max-width:950px;margin:auto}
+#starforge-savegame *{box-sizing:border-box}
+#starforge-savegame button{font:inherit;cursor:pointer}
+#starforge-savegame .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#starforge-savegame h2{font-size:19px;letter-spacing:1.5px;margin:0}
+#starforge-savegame .muted{color:#9aabc5;font-size:11px}
+#starforge-savegame .savebadge{border:1px solid #316c60;background:#173b36;color:#8cf0c0;padding:7px 10px;border-radius:20px;font-size:10px}
+#starforge-savegame .wallet{margin:16px 0;padding:16px;border:1px solid #354a70;border-radius:13px;background:linear-gradient(100deg,#1b2b49,#18213a);display:flex;align-items:center;justify-content:space-between;gap:10px}
+#starforge-savegame .balance{font-size:32px;font-weight:900;color:#83eeee}
+#starforge-savegame .income{color:#86e8bd;font-size:12px;margin-top:3px}
+#starforge-savegame .layout{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+#starforge-savegame .panel{background:#141f35;border:1px solid #2b3a56;border-radius:14px;padding:15px;min-width:0}
+#starforge-savegame .heading{font-size:12px;font-weight:900;letter-spacing:1.4px;margin-bottom:12px}
+#starforge-savegame .reactor-area{text-align:center;padding:10px}
+#starforge-savegame .reactor{height:150px;width:150px;border:3px solid #8cecf0;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#a4eeef 12%,#4b9ccb 43%,#38367b 76%,#1a2044);box-shadow:0 0 32px #68e4ed77,inset 0 0 23px #fff8;font-size:60px;transition:transform .1s}
+#starforge-savegame .reactor:active{transform:scale(.91)}
+#starforge-savegame .power{color:#86e9ef;font-size:13px;font-weight:850;margin-top:12px}
+#starforge-savegame .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
+#starforge-savegame .stat{background:#1d2b45;border:1px solid #2b405f;border-radius:9px;text-align:center;padding:9px 3px}
+#starforge-savegame .stat span{font-size:9px;color:#a8b7ce}
+#starforge-savegame .stat strong{display:block;font-size:17px;margin-top:4px}
+#starforge-savegame .upgrade{display:grid;grid-template-columns:35px 1fr;gap:8px;background:#1b2943;border:1px solid #354866;border-radius:10px;padding:10px;margin-top:8px;align-items:center}
+#starforge-savegame .upicon{font-size:23px}
+#starforge-savegame .upname{font-size:12px;font-weight:850}
+#starforge-savegame .updesc{font-size:10px;color:#a6b8d0;margin-top:3px}
+#starforge-savegame .upbottom{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+#starforge-savegame .level{font-size:10px;color:#a7bad5}
+#starforge-savegame .buy{background:linear-gradient(110deg,#226c81,#3b53a0);border:1px solid #66becb;border-radius:8px;color:white;padding:8px 10px;font-size:10px;font-weight:900}
+#starforge-savegame button:disabled{opacity:.4;cursor:not-allowed}
+#starforge-savegame .missions{margin-top:14px;background:#171e3b;border:1px solid #48416b;border-radius:14px;padding:15px}
+#starforge-savegame .mission-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+#starforge-savegame .mission{background:#202a46;border:1px solid #3d4969;border-radius:10px;padding:10px;min-width:0}
+#starforge-savegame .mission.ready{border-color:#70b7a7}
+#starforge-savegame .mission.claimed{border-color:#8871b5}
+#starforge-savegame .mission-name{font-size:11px;font-weight:850}
+#starforge-savegame .mission-desc{font-size:10px;color:#a8b8d0;margin:5px 0;min-height:28px}
+#starforge-savegame .bar{height:6px;background:#10192c;border-radius:20px;overflow:hidden}
+#starforge-savegame .fill{height:100%;width:0;background:linear-gradient(90deg,#5cd9d7,#ad8df4)}
+#starforge-savegame .progress{font-size:10px;color:#b7c7df;margin:6px 0}
+#starforge-savegame .reward{font-size:10px;color:#82e7e9;font-weight:800;margin-bottom:7px}
+#starforge-savegame .claim{background:#306c74;border:1px solid #71cbd0;color:white;border-radius:7px;padding:8px;width:100%;font-size:10px;font-weight:850}
+#starforge-savegame .milestone{margin-top:13px;background:#19263f;border:1px solid #384b6a;border-radius:12px;padding:13px}
+#starforge-savegame .milestonebar{height:8px;background:#293653;border-radius:20px;margin:10px 0;overflow:hidden}
+#starforge-savegame .milestonefill{height:100%;background:linear-gradient(90deg,#9e81ec,#5fe0df);width:0}
+#starforge-savegame .tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:15px;flex-wrap:wrap}
+#starforge-savegame .smallbtn{background:transparent;border:1px solid #485877;color:#bac9df;padding:8px 11px;border-radius:8px;font-size:10px}
+#starforge-savegame .notice{text-align:center;font-size:11px;color:#8de8c4;min-height:20px;margin-top:10px}
+#starforge-savegame button:focus-visible{outline:3px solid #a5f0f4;outline-offset:3px}
+@media(max-width:650px){#starforge-savegame .layout{grid-template-columns:1fr}#starforge-savegame .mission-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:350px){#starforge-savegame .mission-grid{grid-template-columns:1fr}}
+</style>
+<div class="head">
+ <div><h2>✦ STARFORGE</h2><div class="muted">Persistent cosmic progression</div></div>
+ <span class="savebadge" id="ssg-status">● AUTO-SAVE ACTIVE</span>
+</div>
+<div class="wallet">
+ <div><div class="muted">STARDUST RESERVES</div><div class="balance" id="ssg-balance">0</div><div class="income" id="ssg-income">+0 / second</div></div>
+ <div style="font-size:32px">💎</div>
+</div>
+<div class="layout">
+ <section class="panel">
+  <div class="heading">01 / CORE REACTOR</div>
+  <div class="reactor-area">
+   <button class="reactor" id="ssg-reactor" aria-label="Click to earn Stardust">✧</button>
+   <div class="power" id="ssg-power">+1 per click</div>
+   <div class="muted" style="margin-top:5px">Click to harvest Stardust</div>
+  </div>
+  <div class="stats">
+   <div class="stat"><span>CLICKS</span><strong id="ssg-clicks">0</strong></div>
+   <div class="stat"><span>POWER</span><strong id="ssg-statpower">1</strong></div>
+   <div class="stat"><span>UPGRADES</span><strong id="ssg-purchases">0</strong></div>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="heading">02 / UPGRADE SHOP</div>
+  <div class="muted">Invest Stardust to improve production.</div>
+  <div id="ssg-shop"></div>
+ </section>
+</div>
+<section class="missions">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+  <div class="heading" style="margin:0">03 / MISSION CONTROL</div>
+  <span class="muted" id="ssg-sector">SECTOR 01</span>
+ </div>
+ <div class="muted" style="margin-top:8px">Complete objectives and claim rewards. Requirements become harder in each new sector.</div>
+ <div class="mission-grid" id="ssg-missions"></div>
+ <div class="notice" id="ssg-notice" aria-live="polite">Your first mission awaits, explorer.</div>
+</section>
+<section class="milestone">
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+  <div><div class="muted">NEXT FRONTIER</div><strong id="ssg-frontier">ORBIT</strong></div>
+  <div style="text-align:right"><div class="muted">LIFETIME EARNED</div><strong id="ssg-lifetime">0</strong></div>
+ </div>
+ <div class="milestonebar"><div class="milestonefill" id="ssg-milestone-fill"></div></div>
+ <div class="muted" id="ssg-milestone-text">0 / 100 Stardust</div>
+</section>
+<div class="tools">
+ <span class="muted">LOCAL SAVE · SAME BROWSER AND DEVICE</span>
+ <div style="display:flex;gap:7px">
+  <button class="smallbtn" id="ssg-save">SAVE NOW</button>
+  <button class="smallbtn" id="ssg-reset">RESET GAME</button>
+ </div>
+</div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('starforge-savegame');
+if(!root||root.dataset.ready)return;
+root.dataset.ready='true';
+const $=id=>root.querySelector('#'+id);
+const KEY='starforge-mission-save-v3';
+const thresholds=[100,500,2000,10000,50000,250000,1000000,5000000,25000000,125000000,625000000,3125000000];
+const sectorNames=['ORBIT','LUNAR REACH','NEBULA','QUASAR','SINGULARITY','COSMIC DAWN','STELLAR EMPIRE','GALACTIC FRONTIER','VOID EXPANSE','CELESTIAL KINGDOM','INFINITY','ETERNAL SPACE'];
+function sectorIndex(total){
+ let i=0;
+ while(i<thresholds.length&&total>=thresholds[i])i++;
+ return i;
+}
+function targetForSector(i){
+ return i<thresholds.length?thresholds[i]:thresholds[thresholds.length-1]*Math.pow(5,i-thresholds.length+1);
+}
+function sectorName(i){return sectorNames[i]||'DEEP SPACE '+(i+1);}
+const initial=()=>({
+ cash:0,total:0,clicks:0,levels:[0,0,0,0],
+ purchases:0,claimed:[],missionSector:0,
+ sectorClicks:0,sectorPurchases:0,sectorEarned:0,
+ sectorMinerBuys:0,sectorAmpBuys:0,lastSavedAt:Date.now()
+});
+let state=initial();
+try{
+ const raw=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(raw&&typeof raw==='object'){
+  state={...initial(),...raw};
+  if(!Array.isArray(state.levels)||state.levels.length!==4)state.levels=[0,0,0,0];
+  state.levels=state.levels.map(v=>Math.max(0,Number(v)||0));
+  state.claimed=Array.isArray(state.claimed)?state.claimed:[];
+  ['cash','total','clicks','purchases','sectorClicks','sectorPurchases','sectorEarned','sectorMinerBuys','sectorAmpBuys'].forEach(k=>state[k]=Math.max(0,Number(state[k])||0));
+ }
+}catch(e){state=initial();}
+const upgrades=[
+ {name:'Quantum Finger',icon:'👆',desc:'+1 base Stardust per click',base:15,growth:1.35},
+ {name:'Auto Miner',icon:'🛰️',desc:'+0.5 Stardust per second',base:35,growth:1.4},
+ {name:'Prism Amplifier',icon:'🔮',desc:'+15% all income',base:100,growth:1.6},
+ {name:'Lucky Nebula',icon:'🌌',desc:'+2% critical chance',base:80,growth:1.5}
+];
+const missions=[
+ {id:'click',icon:'👆',name:'First Contact',desc:'Click the reactor.',base:25,reward:100,stat:()=>state.sectorClicks,unit:'clicks'},
+ {id:'earn',icon:'💎',name:'Stardust Collector',desc:'Earn Stardust this sector.',base:500,reward:175,stat:()=>state.sectorEarned,unit:'earned'},
+ {id:'buy',icon:'🛠️',name:'Industrial Revolution',desc:'Purchase upgrades.',base:3,reward:250,stat:()=>state.sectorPurchases,unit:'upgrades'},
+ {id:'miners',icon:'🛰️',name:'Build a Workforce',desc:'Purchase Auto Miners.',base:3,reward:400,stat:()=>state.sectorMinerBuys,unit:'miners'},
+ {id:'amps',icon:'🔮',name:'Amplify Everything',desc:'Purchase Prism Amplifiers.',base:3,reward:550,stat:()=>state.sectorAmpBuys,unit:'amplifiers'},
+ {id:'fortune',icon:'🌠',name:'Cosmic Fortune',desc:'Earn a large amount this sector.',base:10000,reward:1200,stat:()=>state.sectorEarned,unit:'earned'}
+];
+let lastTick=Date.now(),toastTimer=null;
+const fmt=n=>{
+ if(!Number.isFinite(n))return'0';
+ if(n>=1e15)return(n/1e15).toFixed(2)+'Q';
+ if(n>=1e12)return(n/1e12).toFixed(2)+'T';
+ if(n>=1e9)return(n/1e9).toFixed(2)+'B';
+ if(n>=1e6)return(n/1e6).toFixed(2)+'M';
+ if(n>=1e3)return(n/1e3).toFixed(2)+'K';
+ return Number(n).toLocaleString(undefined,{maximumFractionDigits:1});
+};
+const multiplier=()=>Math.pow(1.15,state.levels[2]);
+const power=()=> (1+state.levels[0])*multiplier();
+const rate=()=>state.levels[1]*.5*multiplier();
+const critChance=()=>Math.min(.5,.05+state.levels[3]*.02);
+const currentSector=()=>sectorIndex(state.total);
+const difficulty=()=>Math.pow(1.5,currentSector());
+const cost=i=>Math.ceil(upgrades[i].base*Math.pow(upgrades[i].growth,state.levels[i]+.025*state.levels[i]*state.levels[i])*Math.pow(1.12,currentSector()));
+function notify(msg){
+ $('ssg-notice').textContent=msg;
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$('ssg-notice').textContent=' ',3200);
+}
+function setSaveStatus(text,success=true){
+ const el=$('ssg-status');
+ el.textContent=text;
+ el.style.color=success?'#8cf0c0':'#ffb4a2';
+ el.style.borderColor=success?'#316c60':'#9a514d';
+ el.style.background=success?'#173b36':'#422522';
+}
+function saveNow(){
+ state.lastSavedAt=Date.now();
+ try{
+  localStorage.setItem(KEY,JSON.stringify(state));
+  setSaveStatus('● PROGRESS SAVED');
+  return true;
+ }catch(e){
+  setSaveStatus('● SAVE FAILED',false);
+  return false;
+ }
+}
+function sectorChanged(index){
+ state.missionSector=index;
+ state.claimed=[];
+ state.sectorClicks=0;
+ state.sectorPurchases=0;
+ state.sectorEarned=0;
+ state.sectorMinerBuys=0;
+ state.sectorAmpBuys=0;
+ notify('🚀 NEW SECTOR: '+sectorName(index)+'! Your next missions are more challenging.');
+}
+function addEarnings(amount){
+ if(!Number.isFinite(amount)||amount<=0)return;
+ state.cash+=amount;
+ state.total+=amount;
+ state.sectorEarned+=amount;
+ const actual=sectorIndex(state.total);
+ if(actual>state.missionSector){
+  const overflow=Math.max(0,state.total-targetForSector(actual-1));
+  sectorChanged(actual);
+  state.sectorEarned=overflow;
+ }
+}
+function buildShop(){
+ $('ssg-shop').innerHTML=upgrades.map((u,i)=>`
+  <article class="upgrade">
+   <div class="upicon">${u.icon}</div>
+   <div><div class="upname">${u.name}</div><div class="updesc">${u.desc}</div></div>
+   <div class="upbottom"><span class="level" id="ssg-level-${i}">LEVEL 0</span><button class="buy" data-buy="${i}" id="ssg-buy-${i}">BUY</button></div>
+  </article>`).join('');
+}
+function missionTarget(m){return Math.ceil(m.base*difficulty());}
+function missionReward(m){return Math.floor(m.reward*Math.pow(1.32,currentSector()));}
+function buildMissions(){
+ $('ssg-missions').innerHTML=missions.map(m=>`
+  <article class="mission" id="ssg-card-${m.id}">
+   <div class="mission-name">${m.icon} ${m.name}</div>
+   <div class="mission-desc">${m.desc}</div>
+   <div class="bar"><div class="fill" id="ssg-fill-${m.id}"></div></div>
+   <div class="progress" id="ssg-progress-${m.id}">0</div>
+   <div class="reward" id="ssg-reward-${m.id}">Reward: 100 Stardust</div>
+   <button class="claim" id="ssg-claim-${m.id}" data-claim="${m.id}" disabled>IN PROGRESS</button>
+  </article>`).join('');
+}
+function renderMissions(){
+ missions.forEach(m=>{
+  const target=missionTarget(m),value=Math.max(0,m.stat());
+  const ready=value>=target,claimed=state.claimed.includes(m.id);
+  $('ssg-fill-'+m.id).style.width=(Math.min(1,value/target)*100)+'%';
+  $('ssg-progress-'+m.id).textContent=fmt(Math.min(target,value))+' / '+fmt(target)+' '+m.unit;
+  $('ssg-reward-'+m.id).textContent='✦ REWARD: '+fmt(missionReward(m));
+  const card=$('ssg-card-'+m.id);
+  card.classList.toggle('ready',ready&&!claimed);
+  card.classList.toggle('claimed',claimed);
+  const btn=$('ssg-claim-'+m.id);
+  btn.disabled=!ready||claimed;
+  btn.textContent=claimed?'✓ CLAIMED':ready?'CLAIM REWARD':'IN PROGRESS';
+ });
+}
+function render(){
+ const index=currentSector(),target=targetForSector(index),previous=index===0?0:targetForSector(index-1);
+ $('ssg-balance').textContent=fmt(state.cash);
+ $('ssg-income').textContent='+'+fmt(rate())+' Stardust / second';
+ $('ssg-power').textContent='+'+fmt(power())+' Stardust per click';
+ $('ssg-clicks').textContent=fmt(state.clicks);
+ $('ssg-statpower').textContent=fmt(power());
+ $('ssg-purchases').textContent=fmt(state.purchases);
+ $('ssg-lifetime').textContent=fmt(state.total);
+ $('ssg-sector').textContent='SECTOR '+String(index+1).padStart(2,'0')+' · '+sectorName(index);
+ $('ssg-frontier').textContent=sectorName(index);
+ $('ssg-milestone-fill').style.width=(Math.max(0,Math.min(1,(state.total-previous)/(target-previous)))*100)+'%';
+ $('ssg-milestone-text').textContent=fmt(state.total)+' / '+fmt(target)+' Stardust';
+ upgrades.forEach((u,i)=>{
+  $('ssg-level-'+i).textContent='LEVEL '+state.levels[i];
+  $('ssg-buy-'+i).textContent='BUY · '+fmt(cost(i))+' 💎';
+  $('ssg-buy-'+i).disabled=state.cash<cost(i);
+ });
+ renderMissions();
+}
+function buy(i){
+ const price=cost(i);
+ if(state.cash<price){notify('Not enough Stardust. You need '+fmt(price-state.cash)+' more.');return;}
+ state.cash-=price;
+ state.levels[i]++;
+ state.purchases++;
+ state.sectorPurchases++;
+ if(i===1)state.sectorMinerBuys++;
+ if(i===2)state.sectorAmpBuys++;
+ render();saveNow();
+ notify(upgrades[i].name+' purchased!');
+}
+function claim(id){
+ const m=missions.find(x=>x.id===id);
+ if(!m||state.claimed.includes(id)||m.stat()<missionTarget(m))return;
+ const reward=missionReward(m);
+ state.claimed.push(id);
+ state.cash+=reward;
+ render();saveNow();
+ notify('🏆 Mission complete! '+fmt(reward)+' Stardust claimed.');
+}
+function tick(){
+ if(document.hidden)return;
+ const now=Date.now(),delta=Math.min(.5,Math.max(0,(now-lastTick)/1000));
+ lastTick=now;
+ addEarnings(rate()*delta);
+ render();
+}
+function flushAndSave(){
+ const now=Date.now();
+ if(!document.hidden){
+  const delta=Math.min(28800,Math.max(0,(now-lastTick)/1000));
+  addEarnings(rate()*delta);
+ }
+ lastTick=now;
+ render();
+ saveNow();
+}
+function recoverOffline(){
+ const saved=Number(state.lastSavedAt)||Date.now();
+ const elapsed=Math.min(28800,Math.max(0,(Date.now()-saved)/1000));
+ const amount=rate()*elapsed;
+ if(amount>0)addEarnings(amount);
+ lastTick=Date.now();
+ render();
+ saveNow();
+ if(amount>0)notify('Welcome back! Your miners generated '+fmt(amount)+' Stardust while you were away.');
+}
+$('ssg-reactor').addEventListener('click',()=>{
+ const critical=Math.random()<critChance();
+ const amount=power()*(critical?4:1);
+ addEarnings(amount);
+ state.clicks++;
+ state.sectorClicks++;
+ render();
+ saveNow();
+ if(critical)notify('✦ CRITICAL HIT! +'+fmt(amount)+' Stardust!');
+});
+$('ssg-shop').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-buy]');
+ if(btn&&!btn.disabled)buy(Number(btn.dataset.buy));
+});
+$('ssg-missions').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-claim]');
+ if(btn&&!btn.disabled)claim(btn.dataset.claim);
+});
+$('ssg-save').addEventListener('click',()=>{
+ flushAndSave();
+ notify('Your progress has been saved.');
+});
+$('ssg-reset').addEventListener('click',()=>{
+ if(!confirm('Permanently reset all saved progress, currency, upgrades and missions?'))return;
+ state=initial();
+ lastTick=Date.now();
+ try{localStorage.removeItem(KEY);}catch(e){}
+ render();
+ saveNow();
+ notify('A new universe awaits!');
+});
+buildShop();
+buildMissions();
+recoverOffline();
+
+// Save during normal play and immediately when the page is closed or hidden.
+const gameTimer=setInterval(tick,200);
+const saveTimer=setInterval(saveNow,5000);
+window.addEventListener('pagehide',flushAndSave);
+window.addEventListener('beforeunload',flushAndSave);
+document.addEventListener('freeze',flushAndSave);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  flushAndSave();
+ }else{
+  recoverOffline();
+ }
+});
+window.addEventListener('pageshow',()=>{lastTick=Date.now();});
+})();
+</script>
