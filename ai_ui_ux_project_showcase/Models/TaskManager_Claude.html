@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Task Manager</title>
+<meta name="claude:search" content="A workplace task manager where employees add tasks, assign them, set due dates and priorities, and mark them complete. It shows open, overdue and completed counts, with search and filters. A simple shared to-do list or team task tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Plan: summary counts, add form, then one filterable list. Cool paper, ink blue, one teal accent. */
+:root{--bg:#f2f5f7;--surface:#fff;--ink:#142433;--muted:#566877;--line:#d5dee5;--accent:#0b6e75;--on-accent:#fff;--bad:#b3261e;--warn:#8a5a00;--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171e;--surface:#17222b;--ink:#e6eef3;--muted:#9db0bd;--line:#2c3d4a;--accent:#53c2c4;--on-accent:#06292b;--bad:#ff8a80;--warn:#f0bd5a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171e;--surface:#17222b;--ink:#e6eef3;--muted:#9db0bd;--line:#2c3d4a;--accent:#53c2c4;--on-accent:#06292b;--bad:#ff8a80;--warn:#f0bd5a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+main{max-width:820px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:20px}
+input,select,button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+button{cursor:pointer;font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+h1{font:700 30px/1.15 var(--display);margin:0}
+header p{margin:4px 0 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.stats div{padding:12px 14px;border-left:1px solid var(--line)}
+.stats div:first-child{border:0}
+.stats b{display:block;font:700 26px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.stats span{color:var(--muted);font-size:13px}
+.stats .late b{color:var(--bad)}
+@media (max-width:480px){.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+<header>
+  <h1>Team Task Manager</h1>
+  <p id="status" role="status">Loading tasks…</p>
+</header>
+<section class="stats" aria-label="Summary">
+  <div><b id="sOpen">–</b><span>Open</span></div>
+  <div><b id="sMine">–</b><span>Assigned to me</span></div>
+  <div class="late"><b id="sLate">–</b><span>Overdue</span></div>
+  <div><b id="sDone">–</b><span>Completed</span></div>
+</section>
+
+<style>
+form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
+label input,label select{font-size:15px;color:var(--ink);width:100%}
+label.wide{grid-column:1/-1}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button:disabled,input:disabled{opacity:.55;cursor:not-allowed}
+@media (max-width:600px){form{grid-template-columns:1fr 1fr}form .primary{grid-column:1/-1}}
+</style>
+<form id="form">
+  <label class="wide" for="title">Task
+    <input id="title" maxlength="200" required placeholder="What needs doing?" autocomplete="off"></label>
+  <label for="assignee">Assigned to<select id="assignee"></select></label>
+  <label for="due">Deadline<input id="due" type="date"></label>
+  <label for="priority">Priority<select id="priority"><option value="1">High</option><option value="2" selected>Normal</option><option value="3">Low</option></select></label>
+  <button class="primary" id="addBtn" disabled>Add task</button>
+</form>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding-top:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#search{flex:1 1 180px;max-width:260px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:12px}
+li.p1{border-left-color:var(--warn)}
+li.late{border-left-color:var(--bad)}
+li input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none;cursor:pointer}
+.info{flex:1;min-width:0;overflow-wrap:anywhere}
+.name{font-weight:500}
+li.done .name{text-decoration:line-through;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--muted)}
+.meta .bad{color:var(--bad);font-weight:600}
+.meta .dl{flex-direction:row;align-items:center;gap:6px}
+.meta .dl input{font-size:13px;padding:1px 4px;width:auto}
+.meta .pri{font-size:13px;padding:1px 4px;cursor:pointer}
+.meta .pri.high{color:var(--warn);border-color:var(--warn);font-weight:600}
+.del{font-size:13px;padding:3px 8px;color:var(--muted);flex:none}
+.del.sure{color:var(--bad);border-color:var(--bad)}
+#empty{text-align:center;color:var(--muted);padding:28px 8px;margin:0}
+</style>
+<div class="tools">
+  <div class="tabs" id="tabs" role="group" aria-label="Filter tasks">
+    <button type="button" data-f="open" aria-pressed="true">All open</button>
+    <button type="button" data-f="mine" aria-pressed="false">My tasks</button>
+    <button type="button" data-f="late" aria-pressed="false">Overdue</button>
+    <button type="button" data-f="done" aria-pressed="false">Completed</button>
+  </div>
+  <input id="search" type="search" placeholder="Search tasks" aria-label="Search tasks">
+</div>
+<section>
+  <ul id="list"></ul>
+  <p id="empty" hidden></p>
+</section>
+</main>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const KEY = "team-tasks-v1";
+let tasks = [], filter = "open", me = "me", user = null, store = null, canWrite = true, sure = null;
+let names = {}, pending = null;
+
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const fmt = s => new Date(s + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const isLate = t => !t.done && t.due && t.due < today();
+const say = msg => $("status").textContent = msg;
+const who = id => !id ? "Unassigned" : id === me ? "Me" : names[id] || "Colleague";
+
+function clean(id, d) {
+  return {
+    id,
+    title: String(d.title || "").slice(0, 200),
+    assignee: typeof d.assignee === "string" ? d.assignee : "",
+    due: /^\d{4}-\d\d-\d\d$/.test(d.due) ? d.due : "",
+    priority: [1, 2, 3].includes(d.priority) ? d.priority : 2,
+    done: d.done === true,
+    created: Number(d.created) || 0,
+    doneAt: Number(d.doneAt) || 0
+  };
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+}
+
+function render() {
+  const open = tasks.filter(t => !t.done);
+  $("sOpen").textContent = open.length;
+  $("sMine").textContent = open.filter(t => t.assignee === me).length;
+  $("sLate").textContent = tasks.filter(isLate).length;
+  $("sDone").textContent = tasks.length - open.length;
+
+  const q = $("search").value.trim().toLowerCase();
+  const shown = tasks.filter(t =>
+    (filter === "done" ? t.done : !t.done) &&
+    (filter !== "mine" || t.assignee === me) &&
+    (filter !== "late" || isLate(t)) &&
+    (!q || (t.title + " " + who(t.assignee)).toLowerCase().includes(q))
+  ).sort((a, b) => filter === "done"
+    ? b.doneAt - a.doneAt
+    : (a.due || "9999").localeCompare(b.due || "9999") || a.priority - b.priority || a.created - b.created);
+
+  $("list").replaceChildren(...shown.map(t => {
+    const li = el("li", [t.done ? "done" : "", isLate(t) ? "late" : "", t.priority === 1 && !t.done ? "p1" : ""].join(" "));
+    const box = el("input");
+    box.type = "checkbox";
+    box.id = "c-" + t.id;
+    box.checked = t.done;
+    box.disabled = !canWrite;
+    box.setAttribute("aria-label", (t.done ? "Reopen " : "Complete ") + t.title);
+    box.onchange = () => run(store.update(t.id, { done: box.checked, doneAt: box.checked ? Date.now() : 0 }));
+
+    const info = el("div", "info"), meta = el("div", "meta");
+    meta.append(el("span", "", who(t.assignee)));
+    if (isLate(t) || (t.due === today() && !t.done)) meta.append(el("span", "bad", isLate(t) ? "Overdue" : "Due today"));
+    const wrap = el("label", "dl", "Deadline"), date = el("input");
+    date.type = "date";
+    date.id = "d-" + t.id;
+    date.value = t.due;
+    date.disabled = !canWrite;
+    date.setAttribute("aria-label", "Deadline of " + t.title);
+    let wait;
+    const commit = () => {
+      clearTimeout(wait);
+      if (pending === commit) pending = null;
+      const v = date.value;
+      if (!date.isConnected || date.validity.badInput || (v && v < "2000") || v === t.due) return;
+      run(store.update(t.id, { due: v }));
+    };
+    date.onchange = () => { pending = commit; clearTimeout(wait); wait = setTimeout(commit, 1200); };
+    date.onblur = () => { clearTimeout(wait); wait = setTimeout(commit, 200); };
+    date.onkeydown = e => { if (e.key === "Enter") commit(); };
+    wrap.append(date);
+    meta.append(wrap);
+    const pri = el("select", "pri" + (t.priority === 1 ? " high" : ""));
+    ["High", "Normal", "Low"].forEach((label, i) => {
+      const o = el("option", "", label + " priority");
+      o.value = i + 1;
+      pri.append(o);
+    });
+    pri.id = "p-" + t.id;
+    pri.value = t.priority;
+    pri.disabled = !canWrite;
+    pri.setAttribute("aria-label", "Priority of " + t.title);
+    pri.onchange = () => run(store.update(t.id, { priority: Number(pri.value) }));
+    meta.append(pri);
+    if (t.done && t.doneAt) meta.append(el("span", "", "Completed " + new Date(t.doneAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })));
+    info.append(el("div", "name", t.title), meta);
+    li.append(box, info);
+
+    if (canWrite) {
+      const del = el("button", "del" + (sure === t.id ? " sure" : ""), sure === t.id ? "Confirm delete" : "Delete");
+      del.type = "button";
+      del.onclick = () => {
+        if (sure !== t.id) { sure = t.id; render(); return; }
+        sure = null;
+        run(store.remove(t.id));
+      };
+      li.append(del);
+    }
+    return li;
+  }));
+
+  $("empty").hidden = shown.length > 0;
+  $("empty").textContent = q ? "No tasks match your search."
+    : { open: tasks.length ? "Everything is complete." : "No tasks yet. Add the first one above.", mine: "You have no open tasks.", late: "Nothing is overdue.", done: "No completed tasks yet." }[filter];
+}
+
+function run(promise) {
+  return Promise.resolve(promise).then(() => true, () => {
+    say("That change wasn't saved. Check your connection and that you have permission to edit, then try again.");
+    render();
+    return false;
+  });
+}
+
+function options(people) {
+  const sel = $("assignee"), keep = sel.options.length ? sel.value : me;
+  const add = (v, label) => { const o = el("option", "", label); o.value = v; return o; };
+  sel.replaceChildren(add(me, "Me"), add("", "Unassigned"), ...people.filter(p => p.id !== me).map(p => add(p.id, p.name || "Colleague")));
+  sel.value = keep;
+}
+
+async function loadNames() {
+  if (!user) return;
+  const ids = [...new Set(tasks.map(t => t.assignee).filter(Boolean))];
+  if (!ids.length) return;
+  const ps = await user.profiles(ids);
+  ids.forEach(id => names[id] = ps[id] && ps[id].name);
+  render();
+}
+
+function ready(message) {
+  say(message);
+  $("addBtn").disabled = !canWrite;
+}
+
+function useBrowserStorage() {
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  tasks = saved.map(t => clean(t.id, t));
+  const save = () => {
+    render();
+    try { localStorage.setItem(KEY, JSON.stringify(tasks)); }
+    catch (e) { say("This browser is blocking storage, so tasks will be lost when you close the page."); }
+  };
+  store = {
+    add: async (id, d) => { tasks.push(clean(id, d)); save(); },
+    update: async (id, d) => { tasks = tasks.map(t => t.id === id ? { ...t, ...d } : t); save(); },
+    remove: async id => { tasks = tasks.filter(t => t.id !== id); save(); }
+  };
+  options([]);
+  ready("Tasks are saved in this browser only. Your team can't see them.");
+  render();
+}
+
+async function start() {
+  const claude = window.claude;
+  const db = claude ? await claude.use("db") : null;
+  if (!db) return useBrowserStorage();
+  user = await claude.use("user");
+  const id = user ? await user.id() : null;
+  if (id) me = id;
+  canWrite = (user ? await user.can("data.write") : null) !== false;
+  options([]);
+  if (user) $("assignee").onfocus = async () => {
+    const hits = await user.search("");
+    hits.forEach(p => names[p.id] = p.name);
+    options(hits);
+  };
+  const col = db.collection("tasks");
+  store = {
+    add: (key, d) => col.doc(key).set(d),
+    update: (key, d) => col.doc(key).update(d),
+    remove: key => col.doc(key).delete()
+  };
+  const timer = setTimeout(() => say("Tasks are taking a while to load. Check your connection."), 10000);
+  col.onSnapshot(snap => {
+    clearTimeout(timer);
+    tasks = snap.docs.map(d => clean(d.id, d.data()));
+    ready(canWrite ? "Shared with everyone who has access to this page." : "You can view tasks. Ask the owner for permission to edit them.");
+    render();
+    loadNames();
+  }, () => {
+    clearTimeout(timer);
+    say("Tasks couldn't be loaded. Reload the page to try again.");
+  });
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const title = $("title").value.trim();
+  if (!title || !store || !canWrite) return;
+  const key = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const data = { title, assignee: $("assignee").value, due: $("due").value, priority: Number($("priority").value), done: false, created: Date.now(), doneAt: 0 };
+  $("title").value = "";
+  $("due").value = "";
+  if (!await run(store.add(key, data))) $("title").value = title;
+};
+$("tabs").onclick = e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  filter = b.dataset.f;
+  sure = null;
+  [...$("tabs").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+};
+$("search").oninput = render;
+// Save a deadline edit that is still waiting when the page is hidden or closed.
+const flush = () => { if (pending) pending(); };
+window.addEventListener("pagehide", flush);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+let day = today();
+setInterval(() => { if (today() !== day) { day = today(); render(); } }, 60000);
+
+start().catch(() => say("The task manager couldn't start. Reload the page to try again."));
+})();
+</script>
+</body>
+</html>
