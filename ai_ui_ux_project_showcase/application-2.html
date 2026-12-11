@@ -270,8 +270,8 @@
   <nav class="main-nav">
     <a href="index.html">Overview</a>
     <a href="application-1.html">Clicker Game</a>
-    <a href="application-2.html">Task Manager</a>
-    <a class="active" href="application-3.html">Membership System</a>
+    <a class="active" href="application-2.html">Task Manager</a>
+    <a href="application-3.html">Membership System</a>
   </nav>
 
 </header>
@@ -286,15 +286,15 @@
   <div class="wrap">
 
     <p class="breadcrumb">
-      <a href="index.html">OVERVIEW</a> / APPLICATION 03
+      <a href="index.html">OVERVIEW</a> / APPLICATION 02
     </p>
 
     <p class="eyebrow">
-      THE EXPERIMENT / APPLICATION 03
+      THE EXPERIMENT / APPLICATION 02
     </p>
 
     <h1>
-      Application <em>03.</em><br>
+      Application <em>02.</em><br>
       Task Manager
     </h1>
 
@@ -379,11 +379,11 @@
 
     <br><br>
 
-    - ###Sign in or access the website as a guest.<br>
-    - ###View and compare different membership tiers.<br>
-    - ###See membership prices and durations.<br>
-    - ###Purchase a membership using simulated payments.<br>
-    - ###Show proof of an active membership when arriving at the gym.
+    - The system should allow the user to set a deadline for a task.<br>
+    - The system should display the deadline on the task.<br>
+    - The user should be able to change the deadline.<br>
+    - The deadline should remain saved when the user leaves.<br>
+    - The system should indicate when a task is overdue.
 
   </div>
 
@@ -716,44 +716,44 @@
 
       <tr>
         <td>Functionality</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
+        <td>Allows users to add, edit, complete and delete tasks. Includes status tabs, search, a priority filter and a progress bar. However, it does not include sorting options.</td>
+        <td>Offers the most features, including a Kanban board with drag-and-drop, a list view, four sorting options and deadlines with a specific time of day.</td>
+        <td>Allows users to add, complete, reopen and delete tasks. Includes priorities, deadlines, search and filters. It is the only application where the whole team shares one task list.</td>
       </tr>
 
       <tr>
         <td>Usability</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
+        <td>Tasks can be completed using a checkbox, and priorities can be changed directly from the task list. Other changes require an edit pop-up, adding an extra step.</td>
+        <td>Tasks can be completed using a tick button or by dragging cards into the completed column. Other changes require an edit pop-up.</td>
+        <td>Tasks can be completed by ticking them off. Priorities and deadlines can be changed directly on the task without opening another pop-up, making it the quickest to update.</td>
       </tr>
 
       <tr>
         <td>Accessibility</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
+        <td>Uses a calm, light layout with clear task information. However, the "Assigned to me" filter rarely works, and the menu disappears on phones, making navigation more difficult.</td>
+        <td>Uses coloured priority badges, icons and pulsing red overdue warnings to communicate task information. However, its accessibility is weaker than the other applications.</td>
+        <td>Uses clear overdue labels and highlighted high-priority tasks to make important information noticeable. Its simple task list helps users focus on the information.</td>
       </tr>
 
       <tr>
         <td>Visual design</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
+        <td>Has a calm, light layout with a sidebar, statistic cards and a progress bar. It uses simple text symbols as icons, creating a straightforward appearance.</td>
+        <td>Has the most polished visual design, with coloured priority badges, proper icons and pulsing red warnings for overdue tasks.</td>
+        <td>Uses a simple single-task-list layout with task counts at the top. Overdue tasks have a red stripe and label, while high-priority tasks are highlighted./td>
       </tr>
 
       <tr>
         <td>Consistency</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
+        <td>Uses a consistent layout and styling throughout the application. Its sidebar, statistic cards and progress bar create a recognisable structure.</td>
+        <td>Uses consistent visual indicators, including coloured badges and icons. However, its two views do not handle filters well, which can make the experience less consistent.</td>
+        <td>Uses a consistent task-list layout with clear priority and overdue indicators. The shared task list provides a unified place for the team to manage work.</td>
       </tr>
 
       <tr>
         <td>Responsiveness</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
-        <td>[Your observations]</td>
+        <td>The menu disappears on phones, making navigation difficult on smaller screens.</td>
+        <td>The two views provide different ways to organise tasks, but their filters do not work well across both views.</td>
+        <td>The single task-list layout keeps the interface straightforward. Its task information is arranged in one central list rather than multiple views.</td>
       </tr>
 
     </tbody>
@@ -779,13 +779,12 @@
   <div class="placeholder">
 
     <strong>TEST METHOD</strong><br>
-    [Who took part? What tasks did they try?]
+    The three Task Manager applications were tested by three people with different backgrounds and levels of experience: a student, a Computer Science lecturer and a grandmother. Each tester approached the applications from a different perspective. The student focused on organising homework, coursework and revision deadlines. The Computer Science lecturer looked at how useful the applications would be for managing lessons, marking deadlines and team projects. The grandmother focused on organising everyday activities, appointments and shopping lists, paying particular attention to how easy the applications were to understand. They were asked to create a task, edit its details, change its priority, mark it as completed, search for tasks and use the available filters. They also explored additional features, such as Gemini's Kanban board and Claude's shared team task list.
 
     <br><br>
 
     <strong>OBSERVATIONS & QUOTES</strong><br>
-    [Add useful feedback, points of confusion and
-    patterns you noticed.]
+    The student would likely find ChatGPT useful because of its simple layout, progress bar and clear task list, although the limited sorting options could make managing lots of coursework difficult. The Computer Science lecturer would likely prefer Claude because of its shared team task list, quick editing and clear overdue warnings, which could help when organising group projects and deadlines. However, the ability for anyone with editing access to change or delete other people's tasks could be a concern. The grandmother would likely find ChatGPT's straightforward design easiest to understand, while Gemini's colourful priority labels and icons could also help make tasks easier to recognise. However, Gemini's two views and filters could make navigation more confusing. Overall, the comparison suggests that different users would prefer different applications depending on their needs. ChatGPT is strongest for simplicity and reliability, Claude for collaboration and Gemini for visual design and advanced features.
 
   </div>
 
@@ -810,15 +809,15 @@
 
     <strong>YOUR KEY FINDINGS</strong><br>
 
-    1. [Finding one]<br>
-    2. [Finding two]<br>
-    3. [Finding three]
+    1. All three AI tools created working Task Managers using HTML, CSS and JavaScript, but they approached task organisation differently. ChatGPT used a simple sidebar and task list, Claude focused on a shared team task list, and Gemini offered both Kanban and list views<br>
+    2. Each application had different strengths. ChatGPT was reliable and easy to use, Claude had the quickest task editing and useful team features, and Gemini had the best visual design and the widest range of features, including drag-and-drop and sorting.<br>
+    3. An unexpected result was that having more features did not necessarily make an application easier to use. Gemini looked the most polished, but its filters did not work well across both views and its accessibility was weaker. Claude's shared task list was useful, but other users with editing access could change or delete anyone's tasks.
 
     <br><br>
 
     <strong>WHAT I WOULD DO NEXT</strong><br>
 
-    [What would you change, test or investigate further?]
+    I would combine the best features from all three applications. I would use Gemini's Kanban board, sorting options and visual design, Claude's quick editing and shared team tasks, and ChatGPT's reliable saving and simple layout. I would also test the applications on mobile devices, improve accessibility, and check that filters and shared editing work correctly.
 
   </div>
 
@@ -836,8 +835,8 @@
     a wider understanding of how the AI systems behaved.
   </p>
 
-  <a href="application-1.html">
-    NEXT: APPLICATION 01 →
+  <a href="application-3.html">
+    NEXT: APPLICATION 03 →
   </a>
 
 </div>
